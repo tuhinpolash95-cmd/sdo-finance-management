@@ -131,6 +131,65 @@ document.querySelectorAll("nav a").forEach(link => {
     }
   });
 });
+// Income Management
+pages["Income"] = `
+<h2>Income Management</h2>
+
+<div class="card">
+<h3>Add New Income</h3>
+
+<form id="incomeForm">
+<label>Date</label>
+<input type="date" id="incomeDate" required>
+
+<label>Income Source</label>
+<input type="text" id="incomeSource" placeholder="Enter income source" required>
+
+<label>Branch Name</label>
+<input type="text" id="incomeBranch" placeholder="Enter branch name" required>
+
+<label>Amount (BDT)</label>
+<input type="number" id="incomeAmount" min="0.01" step="0.01" required>
+
+<button type="submit">Save Income</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Income Records</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Source</th>
+<th>Branch</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="incomeList"></tbody>
+</table>
+</div>
+`;
+// Save Income Records
+document.addEventListener("submit", function(event) {
+    if (event.target.id !== "incomeForm") return;
+
+    event.preventDefault();
+
+    const record = {
+        date: document.getElementById("incomeDate").value,
+        source: document.getElementById("incomeSource").value,
+        branch: document.getElementById("incomeBranch").value,
+        amount: document.getElementById("incomeAmount").value
+    };
+
+    const records = JSON.parse(localStorage.getItem("sdoIncome") || "[]");
+    records.push(record);
+    localStorage.setItem("sdoIncome", JSON.stringify(records));
+
+    alert("Income Saved Successfully!");
+    event.target.reset();
+});
 </script>
 </body>
 </html>
