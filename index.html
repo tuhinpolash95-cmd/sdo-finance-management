@@ -97,5 +97,40 @@ main{padding:15px}
 <footer>© 2026 Shailkupa Development Organization (SDO)</footer>
 </main>
 </div>
+
+<script>
+const main = document.querySelector("main");
+const dashboardContent = main.innerHTML;
+
+const pages = {
+  "Dashboard": dashboardContent,
+  "Finance & Accounts": "Finance & Accounts module is under development.",
+  "Income": "Income Management",
+  "Expenses": "Expense Management",
+  "Cash & Bank": "Cash & Bank Management",
+  "Loan Management": "Loan Management",
+  "Savings": "Savings Management",
+  "Audit & Reports": "Audit & Reports",
+  "Branch Management": "Branch Management",
+  "User Management": "User Management",
+  "Settings": "System Settings"
+};
+
+document.querySelectorAll("nav a").forEach(link => {
+  link.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    const page = this.textContent.trim();
+
+    if (pages[page] !== undefined) {
+      main.innerHTML = `
+        <h2>${page}</h2>
+        <p>${pages[page]}</p>
+        <p>SDO Finance Management System</p>
+      `;
+    }
+  });
+});
+</script>
 </body>
 </html>
