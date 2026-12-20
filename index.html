@@ -7,45 +7,33 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f2f4f7;display:flex;min-height:100vh}
-a{color:inherit;text-decoration:none}
 .sidebar{width:250px;background:#0a5c2e;color:#fff;padding:18px 0;flex-shrink:0;position:fixed;height:100vh;left:0;top:0;overflow-y:auto}
 .logo{text-align:center;padding:0 15px 18px;border-bottom:1px solid #ffffff22}
-.logo h2{font-size:22px}
-.logo p{font-size:12px;opacity:.8;margin-top:4px}
+.logo h2{font-size:22px}.logo p{font-size:12px;opacity:.8;margin-top:4px}
 .menu{padding:12px 0}
 .menu a{display:block;padding:11px 18px;font-size:14px;cursor:pointer;border-left:4px solid transparent}
 .menu a:hover,.menu a.active{background:#ffffff1a;border-left:4px solid #ffcc00}
 .menu span{margin-right:8px}
 .main{flex:1;margin-left:250px;padding:18px}
 .topbar{background:#fff;padding:14px 18px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px #0001;margin-bottom:16px}
-.topbar h3{font-size:18px}
 .logout{background:#d32f2f;color:#fff;border:0;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 6px #0001}
-.card small{color:#777}
-.card b{font-size:22px;display:block;margin-top:6px}
+.card small{color:#777}.card b{font-size:22px;display:block;margin-top:6px}
 .c1 b{color:#0a7a42}.c2 b{color:#d32f2f}.c3 b{color:#1565c0}.c4 b{color:#e65100}
 .box{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 6px #0001;margin-bottom:16px}
 .box h3{margin-bottom:12px}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
 .btn{border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
-.btn-green{background:#0a7a42;color:#fff}
-.btn-blue{background:#1565c0;color:#fff}
+.btn-green{background:#0a7a42;color:#fff}.btn-blue{background:#1565c0;color:#fff}.btn-orange{background:#e65100;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid #eee;padding:9px;text-align:left}
-th{background:#f8f8f8}
+th,td{border-bottom:1px solid #eee;padding:9px;text-align:left}th{background:#f8f8f8}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .del{background:#ff5252;color:#fff;border:0;padding:5px 10px;border-radius:6px;cursor:pointer}
+.small-btn{border:0;padding:5px 10px;border-radius:6px;cursor:pointer;background:#ffcc00}
 .page{display:none}.page.active{display:block}
-@media(max-width:768px){
-.sidebar{width:200px;position:fixed;z-index:99;transform:translateX(-100%);transition:.3s}
-.sidebar.open{transform:none}
-.main{margin-left:0}
-.cards{grid-template-columns:1fr 1fr}
-.form-grid{grid-template-columns:1fr}
-.menu-btn{display:block !important}
-}
 .menu-btn{display:none;background:#0a7a42;color:#fff;border:0;padding:8px 12px;border-radius:7px}
+@media(max-width:768px){.sidebar{width:220px;transform:translateX(-100%);transition:.3s;z-index:99}.sidebar.open{transform:none}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.menu-btn{display:block}}
 </style>
 </head>
 <body>
@@ -56,9 +44,9 @@ th{background:#f8f8f8}
 <h2>🌾 SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Finance Management System</p>
 <input id="adminUser" type="text" placeholder="Username">
 <input id="adminPass" type="password" placeholder="Password">
-<button onclick="var u=document.getElementById('adminUser').value.trim();var p=document.getElementById('adminPass').value.trim();if(u=='admin'&&p=='sdo1234'){localStorage.setItem('sdo_logged_in','yes');document.getElementById('loginBox').style.display='none';document.getElementById('logoutBtn').style.display='block';}else{document.getElementById('loginError').style.display='block';}" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
+<button onclick="doLoginInline()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
 <p id="loginError" style="color:red;display:none;margin-top:8px;">Wrong Username / Password</p>
-<p style="font-size:12px;color:#888;margin-top:10px;">admin / sdo1234</p>
+<p style="font-size:12px;color:#888;margin-top:10px;">Default: admin / sdo1234</p>
 </div></div>
 
 <!-- SIDEBAR -->
@@ -77,107 +65,207 @@ th{background:#f8f8f8}
 </div>
 </div>
 
-<!-- MAIN -->
 <div class="main">
 <div class="topbar">
 <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
 <h3 id="pageTitle">📊 Dashboard</h3>
-<button id="logoutBtn" class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button>
+<button class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button>
 </div>
 
-<!-- DASHBOARD PAGE -->
+<!-- DASHBOARD -->
 <div id="page-dashboard" class="page active">
 <div class="cards">
 <div class="card c1"><small>Total Income</small><b id="tInc">৳ 0</b></div>
 <div class="card c2"><small>Total Expense</small><b id="tExp">৳ 0</b></div>
 <div class="card c3"><small>Current Balance</small><b id="tBal">৳ 0</b></div>
-<div class="card c4"><small>Total Transactions</small><b id="tCount">0</b></div>
+<div class="card c4"><small>Total Loan Active</small><b id="tLoan">৳ 0</b></div>
+</div>
+<div class="cards">
+<div class="card"><small>Total Savings</small><b id="tSave" style="color:#0a7a42">৳ 0</b></div>
+<div class="card"><small>Total Transactions</small><b id="tCount">0</b></div>
+<div class="card"><small>Total Branches</small><b id="tBranch">1</b></div>
+<div class="card"><small>Total Users</small><b id="tUser">1</b></div>
 </div>
 <div class="box"><h3>📋 Recent Transactions</h3><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Details</th><th></th></tr></thead><tbody id="list"></tbody></table><p id="empty" style="text-align:center;color:#888;padding:10px;">No transactions yet</p></div>
 </div>
 
-<!-- INCOME PAGE -->
+<!-- INCOME -->
 <div id="page-income" class="page">
-<div class="box"><h3>➕ Add New Income</h3>
-<div class="form-grid">
-<input type="date" id="inDate">
-<select id="inCat"><option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Others</option></select>
-<input type="text" id="inBranch" placeholder="Branch Name - Example: Shailkupa">
-<input type="number" id="inAmt" placeholder="Amount - Example: 5000">
-</div>
-<input type="text" id="inNote" placeholder="Description">
-<button class="btn btn-green" onclick="addEntry('income')">Save Income</button>
-</div>
+<div class="box"><h3>➕ Add New Income</h3><div class="form-grid"><input type="date" id="inDate"><select id="inCat"><option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Others</option></select><input type="text" id="inBranch" placeholder="Branch Name"><input type="number" id="inAmt" placeholder="Amount"></div><input type="text" id="inNote" placeholder="Description"><button class="btn btn-green" onclick="addEntry('income')">Save Income</button></div>
 <div class="box"><h3>💰 Income Records</h3><div id="incomeList"></div></div>
 </div>
 
-<!-- EXPENSE PAGE -->
+<!-- EXPENSE -->
 <div id="page-expense" class="page">
-<div class="box"><h3>➕ Add New Expense</h3>
-<div class="form-grid">
-<input type="date" id="exDate">
-<select id="exCat"><option>Salary</option><option>Office Rent</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Travel</option><option>Others</option></select>
-<input type="text" id="exBranch" placeholder="Branch Name">
-<input type="number" id="exAmt" placeholder="Amount">
-</div>
-<input type="text" id="exNote" placeholder="Description">
-<button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button>
-</div>
+<div class="box"><h3>➕ Add New Expense</h3><div class="form-grid"><input type="date" id="exDate"><select id="exCat"><option>Salary</option><option>Office Rent</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Travel</option><option>Others</option></select><input type="text" id="exBranch" placeholder="Branch Name"><input type="number" id="exAmt" placeholder="Amount"></div><input type="text" id="exNote" placeholder="Description"><button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button></div>
 <div class="box"><h3>💸 Expense Records</h3><div id="expenseList"></div></div>
 </div>
 
-<!-- OTHER PAGES -->
-<div id="page-cash" class="page"><div class="box"><h3>🏦 Cash & Bank</h3><p>Cash in Hand: <b id="cashHand">৳ 0</b><br>Bank Balance: <b id="bankBal">৳ 0</b></p><p style="color:#777;margin-top:8px;">In the next step, we will add separate Cash / Bank accounts here.</p></div></div>
-<div id="page-loan" class="page"><div class="box"><h3>📄 Loan Management</h3><p style="color:#777;">In the next step, we will add Loan Disbursement / Collection here.</p></div></div>
-<div id="page-savings" class="page"><div class="box"><h3>🐖 Savings</h3><p style="color:#777;">In the next step, we will add Member Savings records here.</p></div></div>
-<div id="page-reports" class="page"><div class="box"><h3>📑 Audit & Reports</h3><button class="btn btn-blue" onclick="window.print()">🖨️ Print / PDF Report</button><p style="margin-top:10px;color:#777;">Month-wise filter will be added in the next step.</p></div></div>
-<div id="page-branch" class="page"><div class="box"><h3>🏢 Branch Management</h3><p>Main Branch: Shailkupa<br>In the next step, we will add Add New Branch system.</p></div></div>
-<div id="page-user" class="page"><div class="box"><h3>👥 User Management</h3><p>Admin: admin<br>In the next step, we will add Add New User + Change Password here.</p></div></div>
+<!-- CASH & BANK -->
+<div id="page-cash" class="page">
+<div class="cards"><div class="card"><small>Cash in Hand</small><b id="cashHand">৳ 0</b></div><div class="card"><small>Bank Balance</small><b id="bankBal">৳ 0</b></div></div>
+<div class="box"><h3>➕ Add Cash / Bank Transaction</h3><div class="form-grid"><input type="date" id="cashDate"><select id="cashType"><option value="cash">Cash</option><option value="bank">Bank</option></select><select id="cashMode"><option value="in">Deposit / In</option><option value="out">Withdraw / Out</option></select><input type="number" id="cashAmt" placeholder="Amount"></div><input type="text" id="cashNote" placeholder="Note"><button class="btn btn-green" onclick="addCash()">Save</button></div>
+<div class="box"><h3>🏦 Cash & Bank Records</h3><div id="cashList"></div></div>
+</div>
+
+<!-- LOAN -->
+<div id="page-loan" class="page">
+<div class="box"><h3>➕ Add New Loan</h3><div class="form-grid"><input type="date" id="loanDate"><input type="text" id="loanMember" placeholder="Member Name"><input type="number" id="loanAmount" placeholder="Loan Amount"><input type="number" id="loanInterest" placeholder="Interest %"><input type="number" id="loanMonths" placeholder="Duration (Months)"><input type="text" id="loanBranch" placeholder="Branch Name"></div><input type="text" id="loanNote" placeholder="Purpose"><button class="btn btn-green" onclick="addLoan()">Save Loan</button></div>
+<div class="box"><h3>📄 Loan Records</h3><div id="loanList"></div></div>
+</div>
+
+<!-- SAVINGS -->
+<div id="page-savings" class="page">
+<div class="box"><h3>➕ Add Savings Transaction</h3><div class="form-grid"><input type="date" id="saveDate"><input type="text" id="saveMember" placeholder="Member Name"><select id="saveType"><option value="Deposit">Deposit</option><option value="Withdraw">Withdraw</option></select><input type="number" id="saveAmt" placeholder="Amount"></div><input type="text" id="saveNote" placeholder="Note"><button class="btn btn-green" onclick="addSaving()">Save Savings</button></div>
+<div class="box"><h3>🐖 Savings Records</h3><div id="saveList"></div></div>
+</div>
+
+<!-- REPORTS -->
+<div id="page-reports" class="page">
+<div class="box"><h3>📑 Audit & Reports</h3><div class="form-grid"><input type="month" id="reportMonth" onchange="renderReports()"><select id="reportType" onchange="renderReports()"><option value="all">All</option><option value="income">Income Only</option><option value="expense">Expense Only</option></select></div><p id="reportSummary" style="margin:10px 0;font-weight:bold;"></p><button class="btn btn-blue" onclick="window.print()">🖨️ Print / PDF Report</button></div>
+<div class="box"><h3>Report Result</h3><div id="reportList"></div></div>
+</div>
+
+<!-- BRANCH -->
+<div id="page-branch" class="page">
+<div class="box"><h3>➕ Add New Branch</h3><div class="form-grid"><input type="text" id="branchName" placeholder="Branch Name - Example: Shailkupa"><input type="text" id="branchManager" placeholder="Manager Name"></div><input type="text" id="branchAddress" placeholder="Address"><button class="btn btn-green" onclick="addBranch()">Save Branch</button></div>
+<div class="box"><h3>🏢 Branch List</h3><div id="branchList"></div></div>
+</div>
+
+<!-- USER -->
+<div id="page-user" class="page">
+<div class="box"><h3>➕ Add New User</h3><div class="form-grid"><input type="text" id="newUser" placeholder="Username"><input type="password" id="newPass" placeholder="Password"><input type="text" id="newRole" placeholder="Role - Example: Manager"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div>
+<div class="box"><h3>👥 User List</h3><div id="userList"></div></div>
+<div class="box"><h3>🔒 Change Admin Password</h3><input type="password" id="oldPass" placeholder="Old Password"><input type="password" id="newAdminPass" placeholder="New Password"><button class="btn btn-orange" onclick="changeAdminPass()">Change Password</button></div>
+</div>
 
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('sdo_finance') || '[]');
+function getPass(){ return localStorage.getItem('sdo_admin_pass') || 'sdo1234'; }
+function doLoginInline(){
+  var u=document.getElementById('adminUser').value.trim();
+  var p=document.getElementById('adminPass').value.trim();
+  var users=JSON.parse(localStorage.getItem('sdo_users')||'[]');
+  var ok = (u=='admin' && p==getPass()) || users.some(x=>x.user==u && x.pass==p);
+  if(ok){ localStorage.setItem('sdo_logged_in','yes'); document.getElementById('loginBox').style.display='none'; }
+  else{ document.getElementById('loginError').style.display='block'; }
+}
 if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
 function showPage(id,el){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById('page-'+id).classList.add('active');
- document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active'));
- if(el) el.classList.add('active');
- let titles={dashboard:'📊 Dashboard',income:'💰 Income Management',expense:'💸 Expense Management',cash:'🏦 Cash & Bank',loan:'📄 Loan Management',savings:'🐖 Savings',reports:'📑 Audit & Reports',branch:'🏢 Branch Management',user:'👥 User Management'};
- document.getElementById('pageTitle').innerText=titles[id]||'Dashboard';
- document.getElementById('sidebar').classList.remove('open');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active'));
+  if(el) el.classList.add('active');
+  let t={dashboard:'📊 Dashboard',income:'💰 Income Management',expense:'💸 Expense Management',cash:'🏦 Cash & Bank',loan:'📄 Loan Management',savings:'🐖 Savings',reports:'📑 Audit & Reports',branch:'🏢 Branch Management',user:'👥 User Management'};
+  document.getElementById('pageTitle').innerText=t[id]||'Dashboard';
+  document.getElementById('sidebar').classList.remove('open');
 }
+let data=JSON.parse(localStorage.getItem('sdo_finance')||'[]');
+let loans=JSON.parse(localStorage.getItem('sdo_loans')||'[]');
+let savings=JSON.parse(localStorage.getItem('sdo_savings')||'[]');
+let cashTx=JSON.parse(localStorage.getItem('sdo_cash')||'[]');
+let branches=JSON.parse(localStorage.getItem('sdo_branches')||'[{"name":"Shailkupa","manager":"Admin","address":"Shailkupa, Jhenaidah"}]');
+let users=JSON.parse(localStorage.getItem('sdo_users')||'[]');
+function saveAll(){ localStorage.setItem('sdo_finance',JSON.stringify(data)); localStorage.setItem('sdo_loans',JSON.stringify(loans)); localStorage.setItem('sdo_savings',JSON.stringify(savings)); localStorage.setItem('sdo_cash',JSON.stringify(cashTx)); localStorage.setItem('sdo_branches',JSON.stringify(branches)); localStorage.setItem('sdo_users',JSON.stringify(users)); }
 function addEntry(type){
- let d,c,amt,branch,note;
- if(type=='income'){d=document.getElementById('inDate').value;c=document.getElementById('inCat').value;amt=parseFloat(document.getElementById('inAmt').value);branch=document.getElementById('inBranch').value;note=document.getElementById('inNote').value;}
- else{d=document.getElementById('exDate').value;c=document.getElementById('exCat').value;amt=parseFloat(document.getElementById('exAmt').value);branch=document.getElementById('exBranch').value;note=document.getElementById('exNote').value;}
- if(!d||!amt){alert('Please enter Date and Amount');return;}
- data.unshift({type,date:d,cat:c,amt:amt,rec:branch,note:note});
- localStorage.setItem('sdo_finance',JSON.stringify(data));
- alert('Saved Successfully!');
- render();
+  let d,c,amt,branch,note;
+  if(type=='income'){d=document.getElementById('inDate').value;c=document.getElementById('inCat').value;amt=parseFloat(document.getElementById('inAmt').value);branch=document.getElementById('inBranch').value;note=document.getElementById('inNote').value;}
+  else{d=document.getElementById('exDate').value;c=document.getElementById('exCat').value;amt=parseFloat(document.getElementById('exAmt').value);branch=document.getElementById('exBranch').value;note=document.getElementById('exNote').value;}
+  if(!d||!amt){alert('Please enter Date and Amount');return;}
+  data.unshift({type,date:d,cat:c,amt:amt,rec:branch,note:note}); saveAll(); alert('Saved Successfully!'); render();
 }
-function delEntry(i){if(confirm('Do you want to delete?')){data.splice(i,1);localStorage.setItem('sdo_finance',JSON.stringify(data));render();}}
+function delEntry(i){ if(confirm('Delete?')){ data.splice(i,1); saveAll(); render(); } }
+function addCash(){
+  let d=document.getElementById('cashDate').value, ty=document.getElementById('cashType').value, mo=document.getElementById('cashMode').value, amt=parseFloat(document.getElementById('cashAmt').value), note=document.getElementById('cashNote').value;
+  if(!d||!amt){alert('Please enter Date and Amount');return;}
+  cashTx.unshift({date:d,type:ty,mode:mo,amt:amt,note:note}); saveAll(); alert('Saved!'); render();
+}
+function delCash(i){ if(confirm('Delete?')){ cashTx.splice(i,1); saveAll(); render(); } }
+function addLoan(){
+  let d=document.getElementById('loanDate').value, m=document.getElementById('loanMember').value.trim(), amt=parseFloat(document.getElementById('loanAmount').value), intr=parseFloat(document.getElementById('loanInterest').value)||0, mon=parseInt(document.getElementById('loanMonths').value)||1, br=document.getElementById('loanBranch').value, note=document.getElementById('loanNote').value;
+  if(!d||!m||!amt){alert('Please enter Date, Member Name and Amount');return;}
+  let total=amt+(amt*intr/100); let monthly=Math.round(total/mon);
+  loans.unshift({date:d,member:m,amt:amt,intr:intr,mon:mon,total:total,monthly:monthly,branch:br,note:note,status:'Active'}); saveAll(); alert('Loan Saved! Monthly: ৳ '+monthly.toLocaleString('en-IN')); render();
+}
+function delLoan(i){ if(confirm('Delete loan?')){ loans.splice(i,1); saveAll(); render(); } }
+function toggleLoan(i){ loans[i].status=loans[i].status=='Active'?'Paid':'Active'; saveAll(); render(); }
+function addSaving(){
+  let d=document.getElementById('saveDate').value, m=document.getElementById('saveMember').value.trim(), ty=document.getElementById('saveType').value, amt=parseFloat(document.getElementById('saveAmt').value), note=document.getElementById('saveNote').value;
+  if(!d||!m||!amt){alert('Please enter Date, Member Name and Amount');return;}
+  savings.unshift({date:d,member:m,type:ty,amt:amt,note:note}); saveAll(); alert('Saved!'); render();
+}
+function delSaving(i){ if(confirm('Delete?')){ savings.splice(i,1); saveAll(); render(); } }
+function addBranch(){
+  let n=document.getElementById('branchName').value.trim(), mg=document.getElementById('branchManager').value, ad=document.getElementById('branchAddress').value;
+  if(!n){alert('Enter Branch Name');return;}
+  branches.unshift({name:n,manager:mg,address:ad}); saveAll(); alert('Branch Added!'); render();
+}
+function delBranch(i){ if(confirm('Delete branch?')){ branches.splice(i,1); saveAll(); render(); } }
+function addUser(){
+  let u=document.getElementById('newUser').value.trim(), p=document.getElementById('newPass').value, r=document.getElementById('newRole').value;
+  if(!u||!p){alert('Enter Username and Password');return;}
+  users.unshift({user:u,pass:p,role:r}); saveAll(); alert('User Added!'); render();
+}
+function delUser(i){ if(confirm('Delete user?')){ users.splice(i,1); saveAll(); render(); } }
+function changeAdminPass(){
+  let o=document.getElementById('oldPass').value, n=document.getElementById('newAdminPass').value;
+  if(o!==getPass()){alert('Old password is wrong');return;}
+  if(!n){alert('Enter new password');return;}
+  localStorage.setItem('sdo_admin_pass',n); alert('Admin Password Changed! Please login again with new password.');
+}
+function renderReports(){
+  let m=document.getElementById('reportMonth').value, ty=document.getElementById('reportType').value;
+  let inc=0,exp=0,h='<table><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Details</th></tr>';
+  data.forEach(d=>{
+    if(m && !d.date.startsWith(m)) return;
+    if(ty=='income' && d.type!='income') return;
+    if(ty=='expense' && d.type!='expense') return;
+    if(d.type=='income') inc+=d.amt; else exp+=d.amt;
+    h+=`<tr><td>${d.date}</td><td>${d.type}</td><td>${d.cat}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''}</td></tr>`;
+  });
+  h+='</table>';
+  document.getElementById('reportList').innerHTML=h;
+  document.getElementById('reportSummary').innerText='Income: ৳ '+inc.toLocaleString('en-IN')+' | Expense: ৳ '+exp.toLocaleString('en-IN')+' | Balance: ৳ '+(inc-exp).toLocaleString('en-IN');
+}
 function render(){
- let tInc=0,tExp=0,html='',incHtml='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>',expHtml='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>';
- data.forEach((d,i)=>{
-  if(d.type=='income'){tInc+=d.amt;incHtml+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
-  else{tExp+=d.amt;expHtml+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
-  if(i<10) html+=`<tr><td>${d.date}</td><td>${d.type=='income'?'Income':'Expense'}</td><td>${d.cat}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''} ${d.rec? '('+d.rec+')':''}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;
- });
- incHtml+='</table>';expHtml+='</table>';
- document.getElementById('tInc').innerText='৳ '+tInc.toLocaleString('en-IN');
- document.getElementById('tExp').innerText='৳ '+tExp.toLocaleString('en-IN');
- document.getElementById('tBal').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
- document.getElementById('tCount').innerText=data.length;
- document.getElementById('cashHand').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
- document.getElementById('bankBal').innerText='৳ 0';
- document.getElementById('list').innerHTML=html;
- document.getElementById('incomeList').innerHTML=incHtml;
- document.getElementById('expenseList').innerHTML=expHtml;
- document.getElementById('empty').style.display=html?'none':'block';
- try{document.getElementById('inDate').valueAsDate=new Date();document.getElementById('exDate').valueAsDate=new Date();}catch(e){}
+  let tInc=0,tExp=0,html='',incH='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>',expH='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>';
+  data.forEach((d,i)=>{
+    if(d.type=='income'){tInc+=d.amt;incH+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
+    else{tExp+=d.amt;expH+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
+    if(i<10) html+=`<tr><td>${d.date}</td><td>${d.type}</td><td>${d.cat}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;
+  });
+  document.getElementById('tInc').innerText='৳ '+tInc.toLocaleString('en-IN');
+  document.getElementById('tExp').innerText='৳ '+tExp.toLocaleString('en-IN');
+  document.getElementById('tBal').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
+  document.getElementById('tCount').innerText=data.length;
+  document.getElementById('list').innerHTML=html;
+  document.getElementById('incomeList').innerHTML=incH+'</table>';
+  document.getElementById('expenseList').innerHTML=expH+'</table>';
+  document.getElementById('empty').style.display=html?'none':'block';
+  let cashIn=0,cashOut=0,bankIn=0,bankOut=0,cashH='<table><tr><th>Date</th><th>Type</th><th>Mode</th><th>Amount</th><th>Note</th><th></th></tr>';
+  cashTx.forEach((c,i)=>{ if(c.type=='cash'){ if(c.mode=='in') cashIn+=c.amt; else cashOut+=c.amt; } else { if(c.mode=='in') bankIn+=c.amt; else bankOut+=c.amt; } cashH+=`<tr><td>${c.date}</td><td>${c.type}</td><td>${c.mode}</td><td>৳ ${c.amt.toLocaleString('en-IN')}</td><td>${c.note||''}</td><td><button class="del" onclick="delCash(${i})">X</button></td></tr>`; });
+  document.getElementById('cashHand').innerText='৳ '+(cashIn-cashOut).toLocaleString('en-IN');
+  document.getElementById('bankBal').innerText='৳ '+(bankIn-bankOut).toLocaleString('en-IN');
+  document.getElementById('cashList').innerHTML=cashTx.length?cashH+'</table>':'<p style="color:#777;text-align:center;">No cash/bank records</p>';
+  let loanActive=0, loanH='<table><tr><th>Date</th><th>Member</th><th>Amount</th><th>Total</th><th>Monthly</th><th>Status</th><th></th></tr>';
+  loans.forEach((l,i)=>{ if(l.status=='Active') loanActive+=l.total; loanH+=`<tr><td>${l.date}</td><td>${l.member}<br><small>${l.note||''}</small></td><td>৳ ${l.amt.toLocaleString('en-IN')}</td><td>৳ ${l.total.toLocaleString('en-IN')}</td><td>৳ ${l.monthly.toLocaleString('en-IN')} / ${l.mon} mo</td><td><button onclick="toggleLoan(${i})" style="border:0;padding:5px 10px;border-radius:6px;cursor:pointer;background:${l.status=='Active'?'#ffcc00':'#0a7a42'};color:${l.status=='Active'?'#000':'#fff'}">${l.status}</button></td><td><button class="del" onclick="delLoan(${i})">X</button></td></tr>`; });
+  document.getElementById('tLoan').innerText='৳ '+loanActive.toLocaleString('en-IN');
+  document.getElementById('loanList').innerHTML=loans.length?loanH+'</table>':'<p style="color:#777;text-align:center;">No loans yet</p>';
+  let saveBal=0, saveH='<table><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th></th></tr>';
+  savings.forEach((s,i)=>{ if(s.type=='Deposit') saveBal+=s.amt; else saveBal-=s.amt; saveH+=`<tr><td>${s.date}</td><td>${s.member}</td><td>${s.type}</td><td>৳ ${s.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delSaving(${i})">X</button></td></tr>`; });
+  document.getElementById('tSave').innerText='৳ '+saveBal.toLocaleString('en-IN');
+  document.getElementById('saveList').innerHTML=savings.length?saveH+'</table>':'<p style="color:#777;text-align:center;">No savings yet</p>';
+  let brH='<table><tr><th>Branch</th><th>Manager</th><th>Address</th><th></th></tr>';
+  branches.forEach((b,i)=>{ brH+=`<tr><td>${b.name}</td><td>${b.manager||''}</td><td>${b.address||''}</td><td><button class="del" onclick="delBranch(${i})">X</button></td></tr>`; });
+  document.getElementById('branchList').innerHTML=brH+'</table>';
+  document.getElementById('tBranch').innerText=branches.length;
+  let uH='<table><tr><th>Username</th><th>Role</th><th></th></tr><tr><td>admin</td><td>Admin</td><td>-</td></tr>';
+  users.forEach((u,i)=>{ uH+=`<tr><td>${u.user}</td><td>${u.role||''}</td><td><button class="del" onclick="delUser(${i})">X</button></td></tr>`; });
+  document.getElementById('userList').innerHTML=uH+'</table>';
+  document.getElementById('tUser').innerText=users.length+1;
+  try{ let today=new Date().toISOString().slice(0,10); ['inDate','exDate','cashDate','loanDate','saveDate'].forEach(id=>{let e=document.getElementById(id); if(e && !e.value) e.value=today;}); }catch(e){}
+  renderReports();
 }
 render();
 </script>
