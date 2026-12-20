@@ -1,199 +1,139 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SDO Finance Management</title>
+<title>SDO Finance Management System</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#253247}
-header{background:#123d32;color:white;padding:22px}
-header h2{margin:0}
-header p{margin:7px 0 0;color:#d4e6df}
-.container{display:flex;min-height:90vh}
-nav{width:230px;background:#173b32;color:white;padding:20px}
-nav h3{margin-top:0}
-nav a{display:block;color:white;text-decoration:none;padding:13px 10px;border-radius:6px;margin:5px 0}
-nav a:hover{background:#285b4c}
-main{flex:1;padding:25px;min-width:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.card{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 8px #0000000d}
-.card p{color:#65758b;margin:0}
-.card h2{margin-bottom:0;color:#174c3d}
-h3{margin-top:25px}
-table{width:100%;border-collapse:collapse;background:white;border-radius:8px;overflow:hidden}
-th,td{text-align:left;padding:13px;border-bottom:1px solid #e8edf2}
-th{background:#e7f0ec}
-.notice{background:#fff4d6;padding:12px;border-radius:7px;margin-top:20px;color:#765b18}
-footer{padding:20px;text-align:center;color:#718096}
-@media(max-width:650px){
-.container{display:block}
-nav{width:100%}
-nav a{display:inline-block;padding:8px}
-main{padding:15px}
-}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f2f4f7;padding:10px}
+.header{background:#0a7a42;color:#fff;padding:18px;border-radius:12px;text-align:center}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0 0;opacity:.9;font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.card{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 6px #0001}
+.card b{font-size:20px;display:block}
+.income b{color:#0a7a42}.expense b{color:#d32f2f}.balance b{color:#1565c0}
+.box{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 6px #0001}
+.box h3{margin:0 0 10px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+.btn{border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
+.btn-green{background:#0a7a42;color:#fff}
+.btn-blue{background:#1565c0;color:#fff;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:left}
+th{background:#f8f8f8}
+.del{background:#ff5252;color:#fff;border:0;padding:5px 10px;border-radius:6px}
+.filter{display:flex;gap:8px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.filter{flex-direction:column}}
 </style>
 </head>
 <body>
-<header>
-<h2>SDO FINANCE MANAGEMENT</h2>
-<p>Shailkupa Development Organization</p>
-</header>
-<div class="container">
-<nav>
-<h3>SDO-FMS</h3>
-<a href="#">Dashboard</a>
-<a href="#">Finance & Accounts</a>
-<a href="#">Income</a>
-<a href="#">Expenses</a>
-<a href="#">Cash & Bank</a>
-<a href="#">Loan Management</a>
-<a href="#">Savings</a>
-<a href="#">Audit & Reports</a>
-<a href="#">Branch Management</a>
-<a href="#">User Management</a>
-<a href="#">Settings</a>
-</nav>
-<main>
-<h2>Financial Dashboard</h2>
-<p>Welcome to SDO Finance Management System</p>
+
+<!-- SDO ADMIN LOGIN START -->
+<div id="loginBox" style="position:fixed;inset:0;background:#0a7a42;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
+  <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:14px;text-align:center;">
+    <h2 style="margin:0;">🌾 SDO</h2>
+    <p style="margin:5px 0 15px;color:#555;">Shailkupa Development Organization<br>Finance Management System</p>
+    <input id="adminUser" type="text" placeholder="Username" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
+    <input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
+    <button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
+    <p id="loginError" style="color:red;display:none;margin:8px 0 0;">ভুল Username / Password</p>
+    <p style="font-size:12px;color:#888;margin-top:12px;">Default: admin / sdo1234</p>
+  </div>
+</div>
+<button id="logoutBtn" onclick="doLogout()" style="display:none;position:fixed;top:10px;right:10px;z-index:999;background:#d32f2f;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;">Logout</button>
+<!-- SDO ADMIN LOGIN END -->
+
+<div class="header">
+<h1>🌾 Shailkupa Development Organization</h1>
+<p>SDO Finance Management System</p>
+</div>
+
 <div class="cards">
-<div class="card">
-<p>Total Income</p>
-<h2>৳ 0.00</h2>
+<div class="card income">মোট আয়<b id="totalIncome">৳ 0</b></div>
+<div class="card expense">মোট ব্যয়<b id="totalExpense">৳ 0</b></div>
+<div class="card balance">বর্তমান ব্যালেন্স<b id="totalBalance">৳ 0</b></div>
 </div>
-<div class="card">
-<p>Total Expenses</p>
-<h2>৳ 0.00</h2>
+
+<div class="box">
+<h3>➕ নতুন লেনদেন যোগ করুন</h3>
+<select id="type">
+<option value="income">✅ আয় (Income)</option>
+<option value="expense">❌ ব্যয় (Expense)</option>
+</select>
+<input type="date" id="date">
+<select id="category">
+<option>Donation / অনুদান</option>
+<option>Project Fund / প্রকল্প তহবিল</option>
+<option>Salary / বেতন</option>
+<option>Office Rent / অফিস ভাড়া</option>
+<option>Agriculture Project / কৃষি প্রকল্প</option>
+<option>Education Project / শিক্ষা প্রকল্প</option>
+<option>Health Project / স্বাস্থ্য প্রকল্প</option>
+<option>Travel / যাতায়াত</option>
+<option>Others / অন্যান্য</option>
+</select>
+<input type="number" id="amount" placeholder="পরিমাণ (টাকা) - যেমন: 5000">
+<input type="text" id="receipt" placeholder="রসিদ / ভাউচার নং (ঐচ্ছিক)">
+<textarea id="note" placeholder="বিবরণ - যেমন: কৃষকদের বীজ বিতরণ"></textarea>
+<button class="btn btn-green" onclick="addEntry()">সেভ করুন</button>
 </div>
-<div class="card">
-<p>Cash Balance</p>
-<h2>৳ 0.00</h2>
+
+<div class="box">
+<h3>🔍 খুঁজুন ও রিপোর্ট</h3>
+<div class="filter">
+<input type="text" id="search" placeholder="খুঁজুন... যেমন: কৃষি, বেতন" oninput="render()">
+<input type="month" id="monthFilter" onchange="render()">
 </div>
-<div class="card">
-<p>Outstanding Loans</p>
-<h2>৳ 0.00</h2>
+<button class="btn btn-blue" onclick="window.print()">🖨️ প্রিন্ট / PDF রিপোর্ট</button>
 </div>
-</div>
-<h3>Recent Transactions</h3>
+
+<div class="box">
+<h3>📋 লেনদেনের তালিকা</h3>
 <table>
-<tr>
-<th>Date</th>
-<th>Description</th>
-<th>Type</th>
-<th>Amount</th>
-</tr>
-<tr>
-<td>--</td>
-<td>No transactions yet</td>
-<td>--</td>
-<td>৳ 0.00</td>
-</tr>
+<thead><tr><th>তারিখ</th><th>ধরণ</th><th>খাত</th><th>টাকা</th><th>বিবরণ</th><th></th></tr></thead>
+<tbody id="list"></tbody>
 </table>
-<div class="notice">
-<strong>Notice:</strong> This is a demonstration dashboard. No real financial records are stored yet.
-</div>
-<footer>© 2026 Shailkupa Development Organization (SDO)</footer>
-</main>
+<p id="empty" style="text-align:center;color:#888">এখনো কোনো লেনদেন নেই</p>
 </div>
 
 <script>
-const main = document.querySelector("main");
-const dashboardContent = main.innerHTML;
-
-const pages = {
-  "Dashboard": dashboardContent,
-  "Finance & Accounts": "Finance & Accounts module is under development.",
-  "Income": "Income Management",
-  "Expenses": "Expense Management",
-  "Cash & Bank": "Cash & Bank Management",
-  "Loan Management": "Loan Management",
-  "Savings": "Savings Management",
-  "Audit & Reports": "Audit & Reports",
-  "Branch Management": "Branch Management",
-  "User Management": "User Management",
-  "Settings": "System Settings"
-};
-
-document.querySelectorAll("nav a").forEach(link => {
-  link.addEventListener("click", function(event) {
-    event.preventDefault();
-
-    const page = this.textContent.trim();
-
-    if (pages[page] !== undefined) {
-      main.innerHTML = `
-        <h2>${page}</h2>
-        <p>${pages[page]}</p>
-        <p>SDO Finance Management System</p>
-      `;
-    }
-  });
-});
-// Income Management
-pages["Income"] = `
-<h2>Income Management</h2>
-
-<div class="card">
-<h3>Add New Income</h3>
-
-<form id="incomeForm">
-<label>Date</label>
-<input type="date" id="incomeDate" required>
-
-<label>Income Source</label>
-<input type="text" id="incomeSource" placeholder="Enter income source" required>
-
-<label>Branch Name</label>
-<input type="text" id="incomeBranch" placeholder="Enter branch name" required>
-
-<label>Amount (BDT)</label>
-<input type="number" id="incomeAmount" min="0.01" step="0.01" required>
-
-<button type="submit">Save Income</button>
-</form>
-</div>
-
-<div class="card">
-<h3>Income Records</h3>
-<table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Source</th>
-<th>Branch</th>
-<th>Amount</th>
-</tr>
-</thead>
-<tbody id="incomeList"></tbody>
-</table>
-</div>
-`;
-// Save Income Records
-document.addEventListener("submit", function(event) {
-    if (event.target.id !== "incomeForm") return;
-
-    event.preventDefault();
-
-    const record = {
-        date: document.getElementById("incomeDate").value,
-        source: document.getElementById("incomeSource").value,
-        branch: document.getElementById("incomeBranch").value,
-        amount: document.getElementById("incomeAmount").value
-    };
-
-    const records = JSON.parse(localStorage.getItem("sdoIncome") || "[]");
-    records.push(record);
-    localStorage.setItem("sdoIncome", JSON.stringify(records));
-
-    alert("Income Saved Successfully!");
-    event.target.reset();
-});
-<script>
+let data = JSON.parse(localStorage.getItem('sdo_finance') || '[]');
+document.getElementById('date').valueAsDate = new Date();
+function addEntry(){
+ let type=document.getElementById('type').value;
+ let date=document.getElementById('date').value;
+ let cat=document.getElementById('category').value;
+ let amt=parseFloat(document.getElementById('amount').value);
+ let rec=document.getElementById('receipt').value;
+ let note=document.getElementById('note').value;
+ if(!date||!amt){alert('তারিখ আর টাকার পরিমাণ দিন');return;}
+ data.unshift({type,date,cat,amt,rec,note});
+ localStorage.setItem('sdo_finance',JSON.stringify(data));
+ document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('receipt').value='';
+ render();
+}
+function delEntry(i){ if(confirm('ডিলিট করবেন?')){ data.splice(i,1); localStorage.setItem('sdo_finance',JSON.stringify(data)); render(); } }
+function render(){
+ let s=document.getElementById('search').value.toLowerCase();
+ let m=document.getElementById('monthFilter').value;
+ let html='';
+ data.forEach((d,i)=>{
+   if(s && !(d.cat+d.note+d.rec).toLowerCase().includes(s)) return;
+   if(m && !d.date.startsWith(m)) return;
+   html+=`<tr><td>${d.date}</td><td>${d.type=='income'?'✅ আয়':'❌ ব্যয়'}</td><td>${d.cat}<br><small>${d.rec||''}</small></td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;
+ });
+ let tInc=0,tExp=0; data.forEach(d=>{ if(d.type=='income') tInc+=d.amt; else tExp+=d.amt; });
+ document.getElementById('totalIncome').innerText='৳ '+tInc.toLocaleString('en-IN');
+ document.getElementById('totalExpense').innerText='৳ '+tExp.toLocaleString('en-IN');
+ document.getElementById('totalBalance').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
+ document.getElementById('list').innerHTML=html;
+ document.getElementById('empty').style.display=html?'none':'block';
+}
 function doLogin(){
-  var u = document.getElementById('adminUser').value;
-  var p = document.getElementById('adminPass').value;
+  var u = document.getElementById('adminUser').value.trim();
+  var p = document.getElementById('adminPass').value.trim();
   if(u === 'admin' && p === 'sdo1234'){
     localStorage.setItem('sdo_logged_in','yes');
     document.getElementById('loginBox').style.display='none';
@@ -206,25 +146,11 @@ function doLogout(){
   localStorage.removeItem('sdo_logged_in');
   location.reload();
 }
-// পেজ খুললেই চেক করবে লগইন করা আছে কিনা
 if(localStorage.getItem('sdo_logged_in') === 'yes'){
   document.getElementById('loginBox').style.display='none';
   document.getElementById('logoutBtn').style.display='block';
 }
+render();
 </script>
 </body>
-  <!-- SDO ADMIN LOGIN START -->
-<div id="loginBox" style="position:fixed;inset:0;background:#0a7a42;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
-  <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:14px;text-align:center;">
-    <h2 style="margin:0;">🌾 SDO</h2>
-    <p style="margin:5px 0 15px;color:#555;">Shailkupa Development Organization<br>Finance Management System</p>
-    <input id="adminUser" type="text" placeholder="Username" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
-    <input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
-    <button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
-    <p id="loginError" style="color:red;display:none;margin:8px 0 0;">ভুল Username / Password</p>
-    <p style="font-size:12px;color:#888;margin-top:12px;">Default: admin / sdo1234<br>পরে পাসওয়ার্ড বদলে নিবেন</p>
-  </div>
-</div>
-<button id="logoutBtn" onclick="doLogout()" style="display:none;position:fixed;top:10px;right:10px;z-index:999;background:#d32f2f;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;">Logout</button>
-<!-- SDO ADMIN LOGIN END -->
 </html>
