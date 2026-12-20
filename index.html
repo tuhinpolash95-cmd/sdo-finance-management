@@ -1,154 +1,183 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SDO Finance Management System</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f2f4f7;padding:10px}
-.header{background:#0a7a42;color:#fff;padding:18px;border-radius:12px;text-align:center}
-.header h1{margin:0;font-size:22px}
-.header p{margin:5px 0 0;opacity:.9;font-size:14px}
-.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
-.card{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 6px #0001}
-.card b{font-size:20px;display:block}
-.income b{color:#0a7a42}.expense b{color:#d32f2f}.balance b{color:#1565c0}
-.box{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 6px #0001}
-.box h3{margin:0 0 10px}
-input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f4f7;display:flex;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.sidebar{width:250px;background:#0a5c2e;color:#fff;padding:18px 0;flex-shrink:0;position:fixed;height:100vh;left:0;top:0;overflow-y:auto}
+.logo{text-align:center;padding:0 15px 18px;border-bottom:1px solid #ffffff22}
+.logo h2{font-size:22px}
+.logo p{font-size:12px;opacity:.8;margin-top:4px}
+.menu{padding:12px 0}
+.menu a{display:block;padding:11px 18px;font-size:14px;cursor:pointer;border-left:4px solid transparent}
+.menu a:hover,.menu a.active{background:#ffffff1a;border-left:4px solid #ffcc00}
+.menu span{margin-right:8px}
+.main{flex:1;margin-left:250px;padding:18px}
+.topbar{background:#fff;padding:14px 18px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 6px #0001;margin-bottom:16px}
+.topbar h3{font-size:18px}
+.logout{background:#d32f2f;color:#fff;border:0;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 6px #0001}
+.card small{color:#777}
+.card b{font-size:22px;display:block;margin-top:6px}
+.c1 b{color:#0a7a42}.c2 b{color:#d32f2f}.c3 b{color:#1565c0}.c4 b{color:#e65100}
+.box{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 6px #0001;margin-bottom:16px}
+.box h3{margin-bottom:12px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
 .btn{border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
 .btn-green{background:#0a7a42;color:#fff}
-.btn-blue{background:#1565c0;color:#fff;margin-top:8px}
+.btn-blue{background:#1565c0;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid #eee;padding:8px;text-align:left}
+th,td{border-bottom:1px solid #eee;padding:9px;text-align:left}
 th{background:#f8f8f8}
-.del{background:#ff5252;color:#fff;border:0;padding:5px 10px;border-radius:6px}
-.filter{display:flex;gap:8px}
-@media(max-width:600px){.cards{grid-template-columns:1fr}.filter{flex-direction:column}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.del{background:#ff5252;color:#fff;border:0;padding:5px 10px;border-radius:6px;cursor:pointer}
+.page{display:none}.page.active{display:block}
+@media(max-width:768px){
+.sidebar{width:200px;position:fixed;z-index:99;transform:translateX(-100%);transition:.3s}
+.sidebar.open{transform:none}
+.main{margin-left:0}
+.cards{grid-template-columns:1fr 1fr}
+.form-grid{grid-template-columns:1fr}
+.menu-btn{display:block !important}
+}
+.menu-btn{display:none;background:#0a7a42;color:#fff;border:0;padding:8px 12px;border-radius:7px}
 </style>
 </head>
 <body>
 
-<!-- SDO ADMIN LOGIN START -->
-<div id="loginBox" style="position:fixed;inset:0;background:#0a7a42;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
-  <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:14px;text-align:center;">
-    <h2 style="margin:0;">🌾 SDO</h2>
-    <p style="margin:5px 0 15px;color:#555;">Shailkupa Development Organization<br>Finance Management System</p>
-    <input id="adminUser" type="text" placeholder="Username" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
-    <input id="adminPass" type="password" placeholder="Password" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;">
-    <button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
-    <p id="loginError" style="color:red;display:none;margin:8px 0 0;">ভুল Username / Password</p>
-    <p style="font-size:12px;color:#888;margin-top:12px;">Default: admin / sdo1234</p>
-  </div>
-</div>
-<button id="logoutBtn" onclick="doLogout()" style="display:none;position:fixed;top:10px;right:10px;z-index:999;background:#d32f2f;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;">Logout</button>
-<!-- SDO ADMIN LOGIN END -->
+<!-- LOGIN -->
+<div id="loginBox" style="position:fixed;inset:0;background:#0a5c2e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
+<div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:14px;text-align:center;">
+<h2>🌾 SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Finance Management System</p>
+<input id="adminUser" type="text" placeholder="Username">
+<input id="adminPass" type="password" placeholder="Password">
+<button onclick="var u=document.getElementById('adminUser').value.trim();var p=document.getElementById('adminPass').value.trim();if(u=='admin'&&p=='sdo1234'){localStorage.setItem('sdo_logged_in','yes');document.getElementById('loginBox').style.display='none';document.getElementById('logoutBtn').style.display='block';}else{document.getElementById('loginError').style.display='block';}" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">Login</button>
+<p id="loginError" style="color:red;display:none;margin-top:8px;">Wrong Username / Password</p>
+<p style="font-size:12px;color:#888;margin-top:10px;">admin / sdo1234</p>
+</div></div>
 
-<div class="header">
-<h1>🌾 Shailkupa Development Organization</h1>
-<p>SDO Finance Management System</p>
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+<div class="logo"><h2>🌾 SDO</h2><p>Shailkupa Development<br>Organization</p></div>
+<div class="menu">
+<a class="active" onclick="showPage('dashboard',this)"><span>📊</span> Dashboard</a>
+<a onclick="showPage('income',this)"><span>💰</span> Income</a>
+<a onclick="showPage('expense',this)"><span>💸</span> Expenses</a>
+<a onclick="showPage('cash',this)"><span>🏦</span> Cash & Bank</a>
+<a onclick="showPage('loan',this)"><span>📄</span> Loan Management</a>
+<a onclick="showPage('savings',this)"><span>🐖</span> Savings</a>
+<a onclick="showPage('reports',this)"><span>📑</span> Audit & Reports</a>
+<a onclick="showPage('branch',this)"><span>🏢</span> Branch Management</a>
+<a onclick="showPage('user',this)"><span>👥</span> User Management</a>
+</div>
 </div>
 
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+<button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+<h3 id="pageTitle">📊 Dashboard</h3>
+<button id="logoutBtn" class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dashboard" class="page active">
 <div class="cards">
-<div class="card income">মোট আয়<b id="totalIncome">৳ 0</b></div>
-<div class="card expense">মোট ব্যয়<b id="totalExpense">৳ 0</b></div>
-<div class="card balance">বর্তমান ব্যালেন্স<b id="totalBalance">৳ 0</b></div>
+<div class="card c1"><small>Total Income</small><b id="tInc">৳ 0</b></div>
+<div class="card c2"><small>Total Expense</small><b id="tExp">৳ 0</b></div>
+<div class="card c3"><small>Current Balance</small><b id="tBal">৳ 0</b></div>
+<div class="card c4"><small>Total Transactions</small><b id="tCount">0</b></div>
+</div>
+<div class="box"><h3>📋 Recent Transactions</h3><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Details</th><th></th></tr></thead><tbody id="list"></tbody></table><p id="empty" style="text-align:center;color:#888;padding:10px;">No transactions yet</p></div>
 </div>
 
-<div class="box">
-<h3>➕ নতুন লেনদেন যোগ করুন</h3>
-<select id="type">
-<option value="income">✅ আয় (Income)</option>
-<option value="expense">❌ ব্যয় (Expense)</option>
-</select>
-<input type="date" id="date">
-<select id="category">
-<option>Donation / অনুদান</option>
-<option>Project Fund / প্রকল্প তহবিল</option>
-<option>Salary / বেতন</option>
-<option>Office Rent / অফিস ভাড়া</option>
-<option>Agriculture Project / কৃষি প্রকল্প</option>
-<option>Education Project / শিক্ষা প্রকল্প</option>
-<option>Health Project / স্বাস্থ্য প্রকল্প</option>
-<option>Travel / যাতায়াত</option>
-<option>Others / অন্যান্য</option>
-</select>
-<input type="number" id="amount" placeholder="পরিমাণ (টাকা) - যেমন: 5000">
-<input type="text" id="receipt" placeholder="রসিদ / ভাউচার নং (ঐচ্ছিক)">
-<textarea id="note" placeholder="বিবরণ - যেমন: কৃষকদের বীজ বিতরণ"></textarea>
-<button class="btn btn-green" onclick="addEntry()">সেভ করুন</button>
+<!-- INCOME PAGE -->
+<div id="page-income" class="page">
+<div class="box"><h3>➕ Add New Income</h3>
+<div class="form-grid">
+<input type="date" id="inDate">
+<select id="inCat"><option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Others</option></select>
+<input type="text" id="inBranch" placeholder="Branch Name - Example: Shailkupa">
+<input type="number" id="inAmt" placeholder="Amount - Example: 5000">
+</div>
+<input type="text" id="inNote" placeholder="Description">
+<button class="btn btn-green" onclick="addEntry('income')">Save Income</button>
+</div>
+<div class="box"><h3>💰 Income Records</h3><div id="incomeList"></div></div>
 </div>
 
-<div class="box">
-<h3>🔍 খুঁজুন ও রিপোর্ট</h3>
-<div class="filter">
-<input type="text" id="search" placeholder="খুঁজুন... যেমন: কৃষি, বেতন" oninput="render()">
-<input type="month" id="monthFilter" onchange="render()">
+<!-- EXPENSE PAGE -->
+<div id="page-expense" class="page">
+<div class="box"><h3>➕ Add New Expense</h3>
+<div class="form-grid">
+<input type="date" id="exDate">
+<select id="exCat"><option>Salary</option><option>Office Rent</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Travel</option><option>Others</option></select>
+<input type="text" id="exBranch" placeholder="Branch Name">
+<input type="number" id="exAmt" placeholder="Amount">
 </div>
-<button class="btn btn-blue" onclick="window.print()">🖨️ প্রিন্ট / PDF রিপোর্ট</button>
+<input type="text" id="exNote" placeholder="Description">
+<button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button>
+</div>
+<div class="box"><h3>💸 Expense Records</h3><div id="expenseList"></div></div>
 </div>
 
-<div class="box">
-<h3>📋 লেনদেনের তালিকা</h3>
-<table>
-<thead><tr><th>তারিখ</th><th>ধরণ</th><th>খাত</th><th>টাকা</th><th>বিবরণ</th><th></th></tr></thead>
-<tbody id="list"></tbody>
-</table>
-<p id="empty" style="text-align:center;color:#888">এখনো কোনো লেনদেন নেই</p>
+<!-- OTHER PAGES -->
+<div id="page-cash" class="page"><div class="box"><h3>🏦 Cash & Bank</h3><p>Cash in Hand: <b id="cashHand">৳ 0</b><br>Bank Balance: <b id="bankBal">৳ 0</b></p><p style="color:#777;margin-top:8px;">In the next step, we will add separate Cash / Bank accounts here.</p></div></div>
+<div id="page-loan" class="page"><div class="box"><h3>📄 Loan Management</h3><p style="color:#777;">In the next step, we will add Loan Disbursement / Collection here.</p></div></div>
+<div id="page-savings" class="page"><div class="box"><h3>🐖 Savings</h3><p style="color:#777;">In the next step, we will add Member Savings records here.</p></div></div>
+<div id="page-reports" class="page"><div class="box"><h3>📑 Audit & Reports</h3><button class="btn btn-blue" onclick="window.print()">🖨️ Print / PDF Report</button><p style="margin-top:10px;color:#777;">Month-wise filter will be added in the next step.</p></div></div>
+<div id="page-branch" class="page"><div class="box"><h3>🏢 Branch Management</h3><p>Main Branch: Shailkupa<br>In the next step, we will add Add New Branch system.</p></div></div>
+<div id="page-user" class="page"><div class="box"><h3>👥 User Management</h3><p>Admin: admin<br>In the next step, we will add Add New User + Change Password here.</p></div></div>
+
 </div>
 
 <script>
 let data = JSON.parse(localStorage.getItem('sdo_finance') || '[]');
-document.getElementById('date').valueAsDate = new Date();
-function addEntry(){
- let type=document.getElementById('type').value;
- let date=document.getElementById('date').value;
- let cat=document.getElementById('category').value;
- let amt=parseFloat(document.getElementById('amount').value);
- let rec=document.getElementById('receipt').value;
- let note=document.getElementById('note').value;
- if(!date||!amt){alert('তারিখ আর টাকার পরিমাণ দিন');return;}
- data.unshift({type,date,cat,amt,rec,note});
+if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
+function showPage(id,el){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById('page-'+id).classList.add('active');
+ document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active'));
+ if(el) el.classList.add('active');
+ let titles={dashboard:'📊 Dashboard',income:'💰 Income Management',expense:'💸 Expense Management',cash:'🏦 Cash & Bank',loan:'📄 Loan Management',savings:'🐖 Savings',reports:'📑 Audit & Reports',branch:'🏢 Branch Management',user:'👥 User Management'};
+ document.getElementById('pageTitle').innerText=titles[id]||'Dashboard';
+ document.getElementById('sidebar').classList.remove('open');
+}
+function addEntry(type){
+ let d,c,amt,branch,note;
+ if(type=='income'){d=document.getElementById('inDate').value;c=document.getElementById('inCat').value;amt=parseFloat(document.getElementById('inAmt').value);branch=document.getElementById('inBranch').value;note=document.getElementById('inNote').value;}
+ else{d=document.getElementById('exDate').value;c=document.getElementById('exCat').value;amt=parseFloat(document.getElementById('exAmt').value);branch=document.getElementById('exBranch').value;note=document.getElementById('exNote').value;}
+ if(!d||!amt){alert('Please enter Date and Amount');return;}
+ data.unshift({type,date:d,cat:c,amt:amt,rec:branch,note:note});
  localStorage.setItem('sdo_finance',JSON.stringify(data));
- document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('receipt').value='';
+ alert('Saved Successfully!');
  render();
 }
-function delEntry(i){ if(confirm('ডিলিট করবেন?')){ data.splice(i,1); localStorage.setItem('sdo_finance',JSON.stringify(data)); render(); } }
+function delEntry(i){if(confirm('Do you want to delete?')){data.splice(i,1);localStorage.setItem('sdo_finance',JSON.stringify(data));render();}}
 function render(){
- let s=document.getElementById('search').value.toLowerCase();
- let m=document.getElementById('monthFilter').value;
- let html='';
+ let tInc=0,tExp=0,html='',incHtml='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>',expHtml='<table><tr><th>Date</th><th>Source</th><th>Branch</th><th>Amount</th><th></th></tr>';
  data.forEach((d,i)=>{
-   if(s && !(d.cat+d.note+d.rec).toLowerCase().includes(s)) return;
-   if(m && !d.date.startsWith(m)) return;
-   html+=`<tr><td>${d.date}</td><td>${d.type=='income'?'✅ আয়':'❌ ব্যয়'}</td><td>${d.cat}<br><small>${d.rec||''}</small></td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;
+  if(d.type=='income'){tInc+=d.amt;incHtml+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
+  else{tExp+=d.amt;expHtml+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${d.rec||''}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;}
+  if(i<10) html+=`<tr><td>${d.date}</td><td>${d.type=='income'?'Income':'Expense'}</td><td>${d.cat}</td><td>৳ ${d.amt.toLocaleString('en-IN')}</td><td>${d.note||''} ${d.rec? '('+d.rec+')':''}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;
  });
- let tInc=0,tExp=0; data.forEach(d=>{ if(d.type=='income') tInc+=d.amt; else tExp+=d.amt; });
- document.getElementById('totalIncome').innerText='৳ '+tInc.toLocaleString('en-IN');
- document.getElementById('totalExpense').innerText='৳ '+tExp.toLocaleString('en-IN');
- document.getElementById('totalBalance').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
+ incHtml+='</table>';expHtml+='</table>';
+ document.getElementById('tInc').innerText='৳ '+tInc.toLocaleString('en-IN');
+ document.getElementById('tExp').innerText='৳ '+tExp.toLocaleString('en-IN');
+ document.getElementById('tBal').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
+ document.getElementById('tCount').innerText=data.length;
+ document.getElementById('cashHand').innerText='৳ '+(tInc-tExp).toLocaleString('en-IN');
+ document.getElementById('bankBal').innerText='৳ 0';
  document.getElementById('list').innerHTML=html;
+ document.getElementById('incomeList').innerHTML=incHtml;
+ document.getElementById('expenseList').innerHTML=expHtml;
  document.getElementById('empty').style.display=html?'none':'block';
-}
-function doLogin(){
-  var u = document.getElementById('adminUser').value.trim();
-  var p = document.getElementById('adminPass').value.trim();
-  if(u === 'admin' && p === 'sdo1234'){
-    localStorage.setItem('sdo_logged_in','yes');
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('logoutBtn').style.display='block';
-  } else {
-    document.getElementById('loginError').style.display='block';
-  }
-}
-function doLogout(){
-  localStorage.removeItem('sdo_logged_in');
-  location.reload();
-}
-if(localStorage.getItem('sdo_logged_in') === 'yes'){
-  document.getElementById('loginBox').style.display='none';
-  document.getElementById('logoutBtn').style.display='block';
+ try{document.getElementById('inDate').valueAsDate=new Date();document.getElementById('exDate').valueAsDate=new Date();}catch(e){}
 }
 render();
 </script>
