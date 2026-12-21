@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SDO - gBanker Style | Shailkupa Development Organization</title>
+<title>SDO | Shailkupa Development Organization</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#eef2f5;display:flex;min-height:100vh}
@@ -39,12 +39,11 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 
 <div id="loginBox" style="position:fixed;inset:0;background:#0b3d2e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
 <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:12px;text-align:center;">
-<h2>SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br><b>gBanker Style</b> - Microfinance System</p>
+<h2>SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Microfinance System</p>
 <input id="adminUser" type="text" placeholder="Username">
 <input id="adminPass" type="password" placeholder="Password">
 <button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:7px;font-weight:bold;cursor:pointer;">Login</button>
 <p id="loginError" style="color:red;display:none;margin-top:8px;">Wrong Username / Password</p>
-<p style="font-size:12px;color:#888;margin-top:10px;">Default: admin / sdo1234</p>
 </div></div>
 
 <div class="sidebar" id="sidebar">
@@ -109,7 +108,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-loans" class="page">
-<div class="box"><h3>➕ Disburse New Loan (gBanker Style)</h3>
+<div class="box"><h3>➕ Disburse New Loan</h3>
 <div class="form-grid">
 <input type="date" id="lDate">
 <select id="lMember"><option value="">Select Member</option></select>
@@ -140,11 +139,46 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-income" class="page">
-<div class="box"><h3>➕ Add Income</h3><div class="form-grid"><input type="date" id="inDate"><select id="inCat"><option>Donation</option><option>Project Fund</option><option>Service Charge</option><option>Others</option></select><input type="number" id="inAmt" placeholder="Amount"></div><input type="text" id="inNote" placeholder="Description"><button class="btn btn-green" onclick="addEntry('income')">Save Income</button></div>
+<div class="box"><h3>➕ Add Income - NGO + Farm</h3>
+<div class="form-grid">
+<input type="date" id="inDate">
+<select id="inCat">
+<option value="">Select Income Category</option>
+<optgroup label="--- NGO Income ---">
+<option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Service Charge / Loan Interest</option><option>Training Fee</option><option>Government Grant</option><option>Bank Interest</option>
+</optgroup>
+<optgroup label="--- Farm Income ---">
+<option>Farm - Milk Sale</option><option>Farm - Egg Sale</option><option>Farm - Cow / Goat Sale</option><option>Farm - Fish Sale</option><option>Farm - Crop / Paddy Sale</option><option>Farm - Vegetable Sale</option><option>Farm - Poultry / Duck Sale</option><option>Farm - Cow Dung / Compost Sale</option><option>Farm - Others Sale</option>
+</optgroup>
+<optgroup label="--- Others ---"><option>Others</option></optgroup>
+</select>
+<input type="number" id="inAmt" placeholder="Amount">
+<input type="text" id="inSource" placeholder="Source / From Whom - Example: Dairy Farm / Donor">
+</div>
+<input type="text" id="inNote" placeholder="Description - Example: 20 Liter Milk Sale">
+<button class="btn btn-green" onclick="addEntry('income')">Save Income</button></div>
 <div class="box"><h3>Income Records</h3><div id="incomeList"></div></div>
 </div>
+
 <div id="page-expense" class="page">
-<div class="box"><h3>➕ Add Expense</h3><div class="form-grid"><input type="date" id="exDate"><select id="exCat"><option>Salary</option><option>Office Rent</option><option>Agriculture Project</option><option>Education Project</option><option>Travel</option><option>Others</option></select><input type="number" id="exAmt" placeholder="Amount"></div><input type="text" id="exNote" placeholder="Description"><button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button></div>
+<div class="box"><h3>➕ Add Expense - NGO + Farm</h3>
+<div class="form-grid">
+<input type="date" id="exDate">
+<select id="exCat">
+<option value="">Select Expense Category</option>
+<optgroup label="--- NGO Expense ---">
+<option>Salary</option><option>Office Rent</option><option>Office Stationery</option><option>Travel / TA-DA</option><option>Meeting / Training</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Electricity / Bill</option><option>Mobile / Internet Bill</option>
+</optgroup>
+<optgroup label="--- Farm Expense ---">
+<option>Farm - Cow Feed / Bhushi</option><option>Farm - Fish Feed</option><option>Farm - Poultry Feed</option><option>Farm - Medicine / Vaccine</option><option>Farm - Doctor / Vet Fee</option><option>Farm - Farm Labour</option><option>Farm - Cow / Goat Purchase</option><option>Farm - Fish Fingerling Purchase</option><option>Farm - Chick / Duck Purchase</option><option>Farm - Seeds / Fertilizer</option><option>Farm - Shed Repair / Maintenance</option><option>Farm - Transport</option><option>Farm - Others</option>
+</optgroup>
+<optgroup label="--- Others ---"><option>Others</option></optgroup>
+</select>
+<input type="number" id="exAmt" placeholder="Amount">
+<input type="text" id="exSource" placeholder="Paid To / Shop Name - Example: Feed Shop">
+</div>
+<input type="text" id="exNote" placeholder="Description - Example: 2 Bag Cow Feed">
+<button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button></div>
 <div class="box"><h3>Expense Records</h3><div id="expenseList"></div></div>
 </div>
 
@@ -204,7 +238,7 @@ function addLoan(){ let d=document.getElementById('lDate').value, mi=document.ge
 function delLoan(i){ if(confirm('Delete loan?')){ loans.splice(i,1); saveAll(); render(); } }
 function addSaving(){ let d=document.getElementById('sDate').value, mi=document.getElementById('sMember').value, ty=document.getElementById('sType').value, amt=parseFloat(document.getElementById('sAmt').value); if(!d||mi===''||!amt){alert('Select Date, Member and Amount');return;} let mem=members[parseInt(mi)]; savings.unshift({date:d,member:mem.name,type:ty,amt:amt}); saveAll(); alert('Saved!'); render(); }
 function delSaving(i){ if(confirm('Delete?')){ savings.splice(i,1); saveAll(); render(); } }
-function addEntry(type){ let d,c,amt,note; if(type=='income'){d=document.getElementById('inDate').value;c=document.getElementById('inCat').value;amt=parseFloat(document.getElementById('inAmt').value);note=document.getElementById('inNote').value;}else{d=document.getElementById('exDate').value;c=document.getElementById('exCat').value;amt=parseFloat(document.getElementById('exAmt').value);note=document.getElementById('exNote').value;} if(!d||!amt){alert('Enter Date and Amount');return;} data.unshift({type,date:d,cat:c,amt:amt,note:note}); saveAll(); alert('Saved!'); render(); }
+function addEntry(type){ let d,c,amt,note,src; if(type=='income'){d=document.getElementById('inDate').value;c=document.getElementById('inCat').value;amt=parseFloat(document.getElementById('inAmt').value);note=document.getElementById('inNote').value;src=document.getElementById('inSource').value;}else{d=document.getElementById('exDate').value;c=document.getElementById('exCat').value;amt=parseFloat(document.getElementById('exAmt').value);note=document.getElementById('exNote').value;src=document.getElementById('exSource').value;} if(!d||!c||!amt){alert('Select Date, Category and Amount');return;} data.unshift({type,date:d,cat:c,amt:amt,note:note,src:src}); saveAll(); alert('Saved!'); render(); }
 function delEntry(i){ if(confirm('Delete?')){ data.splice(i,1); saveAll(); render(); } }
 function addBranch(){ let n=document.getElementById('bName').value.trim(), m=document.getElementById('bManager').value; if(!n){alert('Enter Branch Name');return;} branches.unshift({name:n,manager:m}); saveAll(); alert('Branch Added!'); render(); }
 function delBranch(i){ if(confirm('Delete branch?')){ branches.splice(i,1); saveAll(); render(); } }
@@ -238,8 +272,8 @@ function render(){
   let ch='<table><tr><th>Center Name</th><th>Leader</th><th>Meeting Day</th><th>Members</th><th></th></tr>'; centers.forEach((c,i)=>{ let cnt=members.filter(m=>m.center==c.name).length; ch+=`<tr><td>${c.name}</td><td>${c.leader||''}</td><td>${c.day||''}</td><td>${cnt}</td><td><button class="del" onclick="delCenter(${i})">X</button></td></tr>`; }); document.getElementById('centerList').innerHTML=ch+'</table>';
   let lh='<table><tr><th>Date</th><th>Member</th><th>Loan</th><th>Per Installment</th><th>Paid / Due</th><th>Status</th><th></th></tr>'; loans.forEach((l,i)=>{ lh+=`<tr><td>${l.date}</td><td>${l.member}<br><small>${l.center||''} | ${l.purpose||''}</small></td><td>${fmt(l.amt)}<br><small>${l.intr}% | Total ${fmt(l.total)}</small></td><td>${fmt(l.per)} / ${l.freq}<br><small>${l.inst} installments</small></td><td>${fmt(l.paid)} / <b>${fmt(l.due)}</b></td><td><span class="badge ${l.status=='Active'?'badge-active':'badge-paid'}">${l.status}</span></td><td><button class="del" onclick="delLoan(${i})">X</button></td></tr>`; }); document.getElementById('loanList').innerHTML=loans.length?lh+'</table>':'<p style="color:#777;text-align:center;">No loans yet</p>';
   let svH='<table><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th></th></tr>'; let saveBal=0; savings.forEach((sv,i)=>{ if(sv.type=='Deposit') saveBal+=sv.amt; else saveBal-=sv.amt; svH+=`<tr><td>${sv.date}</td><td>${sv.member}</td><td>${sv.type}</td><td>${fmt(sv.amt)}</td><td><button class="del" onclick="delSaving(${i})">X</button></td></tr>`; }); document.getElementById('savingList').innerHTML=savings.length?svH+'</table>':'<p style="color:#777;text-align:center;">No savings yet</p>';
-  let inc=0,exp=0,incH='<table><tr><th>Date</th><th>Category</th><th>Amount</th><th></th></tr>',expH='<table><tr><th>Date</th><th>Category</th><th>Amount</th><th></th></tr>';
-  data.forEach((d,i)=>{ if(d.type=='income'){inc+=d.amt; incH+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} else {exp+=d.amt; expH+=`<tr><td>${d.date}</td><td>${d.cat}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} });
+  let inc=0,exp=0,incH='<table><tr><th>Date</th><th>Category</th><th>Source</th><th>Amount</th><th></th></tr>',expH='<table><tr><th>Date</th><th>Category</th><th>Paid To</th><th>Amount</th><th></th></tr>';
+  data.forEach((d,i)=>{ if(d.type=='income'){inc+=d.amt; incH+=`<tr><td>${d.date}</td><td>${d.cat}<br><small>${d.note||''}</small></td><td>${d.src||''}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} else {exp+=d.amt; expH+=`<tr><td>${d.date}</td><td>${d.cat}<br><small>${d.note||''}</small></td><td>${d.src||''}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} });
   document.getElementById('incomeList').innerHTML=incH+'</table>'; document.getElementById('expenseList').innerHTML=expH+'</table>';
   let today=new Date().toISOString().slice(0,10); let todayColl=0; collections.forEach(c=>{ if(c.date==today) todayColl+=c.collect; });
   let activeLoan=0; loans.forEach(l=>{ if(l.status=='Active') activeLoan+=l.due; });
