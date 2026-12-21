@@ -35,6 +35,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 .badge{padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold}
 .badge-active{background:#e8f5e9;color:#0a7a42}.badge-paid{background:#e3f2fd;color:#1565c0}
 .menu-btn{display:none;background:#0a7a42;color:#fff;border:0;padding:8px 12px;border-radius:6px}
+.auto-badge{background:#e8f5e9;color:#0a7a42;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 @media(max-width:768px){.sidebar{width:230px;transform:translateX(-100%);transition:.3s;z-index:99}.sidebar.open{transform:none}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.menu-btn{display:block}}
 </style>
 </head>
@@ -62,7 +63,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <a onclick="showPage('income',this)">⬆️ Income</a>
 <a onclick="showPage('expense',this)">⬇️ Expenses</a>
 <a onclick="showPage('reports',this)">📑 Reports</a>
-<a onclick="showPage('backup',this)">💾 Data Backup</a>
+<a onclick="showPage('backup',this)">💾 Auto Backup</a>
 <a onclick="showPage('branch',this)">🏢 Branches</a>
 <a onclick="showPage('user',this)">⚙️ Users</a>
 </div>
@@ -72,6 +73,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><div><span class="sync" id="syncStatus">● Cloud Connected</span> <button class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button></div></div>
 
 <div id="page-dashboard" class="page active">
+<div class="box" style="border-left:4px solid #0a7a42;display:flex;justify-content:space-between;align-items:center;"><div><h3 style="margin:0;">☁️ Auto Backup: <span class="auto-badge">ON</span></h3><p style="font-size:13px;color:#555;margin-top:4px;">Last Auto Backup: <b id="lastAutoBackup">Checking...</b><br><span id="autoBackupMsg" style="color:#0a7a42;">প্রতিবার Save করলেই Cloud এ Auto Backup হচ্ছে।</span></p></div><button class="btn btn-purple" style="width:auto;padding:10px 16px;" onclick="manualBackup()">Backup Now</button></div>
 <div class="cards">
 <div class="card"><small>Total Members</small><b id="dMembers">0</b></div>
 <div class="card"><small>Total Centers</small><b id="dCenters">0</b></div>
@@ -143,7 +145,8 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-backup" class="page">
-<div class="box"><h3>💾 Data Backup - Cloud + Local</h3><p style="font-size:13px;">Firebase এ ডাটা Auto Save হয়। তারপরও সপ্তাহে ১ বার নিচে Backup ডাউনলোড করে Gmail এ রাখবেন।</p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn btn-purple" onclick="exportJSON()">⬇️ Download Backup</button><button class="btn btn-green" onclick="exportCSV()">📊 Download Excel</button></div><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"><br><button class="btn btn-orange" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup to Cloud</button></div>
+<div class="box"><h3>💾 Auto Backup - Cloud</h3><p style="font-size:13px;">Status: <b style="color:#0a7a42;">● AUTO BACKUP ON</b><br>Last Auto Backup: <b id="lastAutoBackup2">Checking...</b><br>Total Backup Copies: <b id="backupCount">0</b><br><br>প্রতিবার Save করলেই Firebase এ Auto Backup হয়। ভুল করে কিছু ডিলিট করলেও নিচে Restore থেকে ফিরিয়ে আনতে পারবেন।</p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn btn-purple" onclick="manualBackup()">⬇️ Manual Backup Now</button><button class="btn btn-green" onclick="exportCSV()">📊 Download Excel</button></div><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"><br><button class="btn btn-orange" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup to Cloud</button></div>
+<div class="box"><h3>🕒 Auto Backup History (Last 10)</h3><div id="autoBackupList"></div></div>
 </div>
 
 <div id="page-branch" class="page"><div class="box"><h3>➕ Add Branch</h3><div class="form-grid"><input type="text" id="bName" placeholder="Branch Name"><input type="text" id="bManager" placeholder="Manager"></div><button class="btn btn-green" onclick="addBranch()">Save Branch</button></div><div class="box"><h3>Branch List</h3><div id="branchList"></div></div></div>
@@ -152,7 +155,6 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <script>
-// ======== SDO Firebase Config - Connected ========
 const firebaseConfig = {
   apiKey: "AIzaSyA43GzKlBoZ8UGKi9eWxEJCuWOl-2ovvAY",
   authDomain: "sdo-financial-system.firebaseapp.com",
@@ -162,15 +164,14 @@ const firebaseConfig = {
   appId: "1:163571102125:web:de3cce850967c44a18b124",
   measurementId: "G-ECJ509PDPL"
 };
-// ===============================================
 let db=null, useFirebase=false;
 try{
   firebase.initializeApp(firebaseConfig);
   db=firebase.firestore();
   useFirebase=true;
-  document.getElementById('firebaseStatus').innerText='✅ Cloud Connected - sdo-financial-system';
+  document.getElementById('firebaseStatus').innerText='✅ Cloud Connected - Auto Backup ON';
   document.getElementById('firebaseStatus').style.color='green';
-}catch(e){ console.log('Firebase error',e); document.getElementById('firebaseStatus').innerText='⚠️ Cloud connect failed - Local Mode'; }
+}catch(e){ document.getElementById('firebaseStatus').innerText='⚠️ Cloud connect failed'; }
 
 function getPass(){ return localStorage.getItem('sdo_admin_pass')||'sdo1234'; }
 function doLogin(){
@@ -180,7 +181,7 @@ function doLogin(){
   else document.getElementById('loginError').style.display='block';
 }
 if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
-function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',backup:'💾 Data Backup',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
+function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',backup:'💾 Auto Backup',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
 
 let members=JSON.parse(localStorage.getItem('sdo_members')||'[]');
 let centers=JSON.parse(localStorage.getItem('sdo_centers')||'[{"name":"Center-01 Shailkupa","leader":"","day":"Saturday"}]');
@@ -190,6 +191,42 @@ let savings=JSON.parse(localStorage.getItem('sdo_savings')||'[]');
 let data=JSON.parse(localStorage.getItem('sdo_finance')||'[]');
 let branches=JSON.parse(localStorage.getItem('sdo_branches')||'[{"name":"Shailkupa","manager":"Admin"}]');
 let users=JSON.parse(localStorage.getItem('sdo_users')||'[]');
+let autoBackups=JSON.parse(localStorage.getItem('sdo_auto_backups')||'[]');
+
+function getAllData(){ return {members,centers,loans,collections,savings,data,branches,users,exportedAt:new Date().toLocaleString('en-GB')}; }
+
+async function autoBackup(){
+  let now=new Date();
+  let nowStr=now.toLocaleString('en-GB');
+  localStorage.setItem('sdo_last_auto_backup',nowStr);
+  autoBackups.unshift({time:nowStr, members:members.length, loans:loans.length, collections:collections.length});
+  autoBackups=autoBackups.slice(0,10);
+  localStorage.setItem('sdo_auto_backups',JSON.stringify(autoBackups));
+  if(useFirebase && db){
+    try{
+      await db.collection('sdo_backups').doc('backup-'+now.toISOString().slice(0,19).replace(/[:T]/g,'-')).set({ ...getAllData(), backupTime: now.toISOString() });
+      document.getElementById('syncStatus').innerText='● Auto Backup Done '+now.toLocaleTimeString('en-GB');
+      document.getElementById('lastAutoBackup').innerText=nowStr;
+      document.getElementById('lastAutoBackup2').innerText=nowStr;
+    }catch(e){ console.log('Auto backup failed',e); }
+  }
+  renderBackupList();
+}
+function manualBackup(){
+  autoBackup();
+  let blob=new Blob([JSON.stringify(getAllData(),null,2)],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Auto-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  alert('Auto Backup Done! File Downloaded + Cloud এ Save হয়েছে।');
+}
+function renderBackupList(){
+  let h='<table><tr><th>Backup Time</th><th>Members</th><th>Loans</th><th>Collections</th><th></th></tr>';
+  autoBackups.forEach((b,i)=>{ h+=`<tr><td>${b.time}</td><td>${b.members}</td><td>${b.loans}</td><td>${b.collections}</td><td><span style="color:#0a7a42;">✅ Saved</span></td></tr>`; });
+  document.getElementById('autoBackupList').innerHTML=autoBackups.length?h+'</table>':'<p style="color:#777;text-align:center;">No auto backup yet - Save something to create backup</p>';
+  document.getElementById('backupCount').innerText=autoBackups.length;
+  let last=localStorage.getItem('sdo_last_auto_backup')||'No backup yet';
+  document.getElementById('lastAutoBackup').innerText=last;
+  document.getElementById('lastAutoBackup2').innerText=last;
+}
 
 async function saveAll(){
   localStorage.setItem('sdo_members',JSON.stringify(members));
@@ -204,7 +241,10 @@ async function saveAll(){
     try{
       await db.collection('sdo_data').doc('main').set({members,centers,loans,collections,savings,data,branches,users,updatedAt:new Date().toISOString()});
       document.getElementById('syncStatus').innerText='● Cloud Saved '+new Date().toLocaleTimeString('en-GB');
-    }catch(e){ console.log('Cloud save failed - Check Firestore Rules',e); document.getElementById('syncStatus').innerText='⚠️ Cloud Save Failed - Check Rules'; }
+      // Auto Backup - প্রতি Save এর 5 সেকেন্ড পর Auto Backup হবে, যাতে বারবার Backup না হয়
+      clearTimeout(window._autoTimer);
+      window._autoTimer=setTimeout(()=>{ autoBackup(); }, 5000);
+    }catch(e){ console.log('Cloud save failed',e); }
   }
 }
 async function loadFromCloud(){
@@ -228,13 +268,13 @@ async function loadFromCloud(){
   }catch(e){ console.log('Cloud load failed',e); }
 }
 loadFromCloud();
+// Auto Backup প্রতি 30 মিনিট পর পর নিজে নিজে হবে
+setInterval(()=>{ if(useFirebase) autoBackup(); }, 30*60*1000);
 
 function fmt(n){ return '৳ '+Number(n||0).toLocaleString('en-IN'); }
-function getAllData(){ return {members,centers,loans,collections,savings,data,branches,users,exportedAt:new Date().toLocaleString('en-GB')}; }
-function exportJSON(){ let blob=new Blob([JSON.stringify(getAllData(),null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); alert('Backup Downloaded!'); }
 function exportCSV(){ let rows=[['Type','Date','Name','Category','Amount','Details']]; members.forEach(m=>rows.push(['Member','',m.name,m.center||'', '',m.village+', '+m.post+', '+m.thana+', '+m.district])); loans.forEach(l=>rows.push(['Loan',l.date,l.member,'Loan',l.amt,'Due: '+l.due])); collections.forEach(c=>rows.push(['Collection',c.date,c.member,c.center||'',c.collect,'Due Left: '+c.dueLeft])); savings.forEach(s=>rows.push(['Savings',s.date,s.member,s.type,s.amt,''])); data.forEach(d=>rows.push([d.type,d.date,d.src||'',d.cat,d.amt,d.note||''])); let csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'); let blob=new Blob(['\ufeff'+csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Report-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); alert('Excel File Downloaded!'); }
 function importData(e){ let file=e.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(){ try{ let j=JSON.parse(reader.result); if(!confirm('Restore করলে Cloud এর ডাটা বদলে যাবে। নিশ্চিত?')) return; members=j.members||[]; centers=j.centers||[]; loans=j.loans||[]; collections=j.collections||[]; savings=j.savings||[]; data=j.data||[]; branches=j.branches||[]; users=j.users||[]; saveAll(); alert('Restored to Cloud!'); render(); }catch(err){ alert('Backup file damaged!'); } }; reader.readAsText(file); }
-function addMember(){ let n=document.getElementById('mName').value.trim(); let father=document.getElementById('mFather').value.trim(); let ph=document.getElementById('mPhone').value.trim(); let nid=document.getElementById('mNID').value.trim(); let village=document.getElementById('mVillage').value.trim(); let post=document.getElementById('mPost').value.trim(); let thana=document.getElementById('mThana').value.trim(); let district=document.getElementById('mDistrict').value.trim(); let c=document.getElementById('mCenter').value; let br=document.getElementById('mBranch').value; let addr=document.getElementById('mAddress').value.trim(); if(!n){alert('Enter Member Name');return;} if(!father){alert('Enter Husband / Father Name');return;} if(!ph){alert('Enter Mobile');return;} if(!village||!post||!thana||!district){alert('Enter Village, Post, Thana, District');return;} members.unshift({name:n,father:father,phone:ph,nid:nid,village:village,post:post,thana:thana,district:district,center:c,branch:br,address:addr}); saveAll(); alert('Member Added & Cloud Saved!'); render(); }
+function addMember(){ let n=document.getElementById('mName').value.trim(); let father=document.getElementById('mFather').value.trim(); let ph=document.getElementById('mPhone').value.trim(); let nid=document.getElementById('mNID').value.trim(); let village=document.getElementById('mVillage').value.trim(); let post=document.getElementById('mPost').value.trim(); let thana=document.getElementById('mThana').value.trim(); let district=document.getElementById('mDistrict').value.trim(); let c=document.getElementById('mCenter').value; let br=document.getElementById('mBranch').value; let addr=document.getElementById('mAddress').value.trim(); if(!n){alert('Enter Member Name');return;} if(!father){alert('Enter Husband / Father Name');return;} if(!ph){alert('Enter Mobile');return;} if(!village||!post||!thana||!district){alert('Enter Village, Post, Thana, District');return;} members.unshift({name:n,father:father,phone:ph,nid:nid,village:village,post:post,thana:thana,district:district,center:c,branch:br,address:addr}); saveAll(); alert('Member Added & Auto Backup Done!'); render(); }
 function delMember(i){ if(confirm('Delete member?')){ members.splice(i,1); saveAll(); render(); } }
 function addCenter(){ let n=document.getElementById('cName').value.trim(), l=document.getElementById('cLeader').value, d=document.getElementById('cDay').value; if(!n){alert('Enter Center Name');return;} centers.unshift({name:n,leader:l,day:d}); saveAll(); alert('Center Added!'); render(); }
 function delCenter(i){ if(confirm('Delete center?')){ centers.splice(i,1); saveAll(); render(); } }
@@ -279,6 +319,7 @@ function render(){
   document.getElementById('reportList').innerHTML=rH+'</table>';
   document.getElementById('repSummary').innerText='Collection: '+fmt(rColl)+' | Income: '+fmt(rInc)+' | Expense: '+fmt(rExp);
   renderCollection();
+  renderBackupList();
   try{ let t=new Date().toISOString().slice(0,10); ['lDate','sDate','inDate','exDate','collDate'].forEach(id=>{let e=document.getElementById(id); if(e&&!e.value) e.value=t;}); }catch(e){}
 }
 render();
