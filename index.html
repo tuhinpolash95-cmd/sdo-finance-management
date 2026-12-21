@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SDO | Shailkupa Development Organization</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#eef2f5;display:flex;min-height:100vh}
@@ -14,6 +16,7 @@ body{background:#eef2f5;display:flex;min-height:100vh}
 .menu a:hover,.menu a.active{background:#ffffff1a;border-left:4px solid #ffc107}
 .main{flex:1;margin-left:260px;padding:16px}
 .topbar{background:#fff;padding:13px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px #0001;margin-bottom:14px}
+.sync{font-size:12px;padding:5px 10px;border-radius:20px;background:#e8f5e9;color:#0a7a42;font-weight:bold}
 .logout{background:#d32f2f;color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
 .card{background:#fff;padding:15px;border-radius:8px;box-shadow:0 1px 4px #0001}
@@ -22,7 +25,7 @@ body{background:#eef2f5;display:flex;min-height:100vh}
 .box h3{margin-bottom:10px;font-size:16px}
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:6px}
 .btn{border:0;padding:11px;border-radius:6px;font-weight:bold;cursor:pointer;width:100%}
-.btn-green{background:#0a7a42;color:#fff}.btn-blue{background:#1565c0;color:#fff}.btn-orange{background:#e65100;color:#fff}
+.btn-green{background:#0a7a42;color:#fff}.btn-blue{background:#1565c0;color:#fff}.btn-orange{background:#e65100;color:#fff}.btn-purple{background:#6a1b9a;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:top}th{background:#f5f5f5}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -39,11 +42,12 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 
 <div id="loginBox" style="position:fixed;inset:0;background:#0b3d2e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
 <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:12px;text-align:center;">
-<h2>SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Microfinance System</p>
+<h2>SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Microfinance System - Cloud</p>
 <input id="adminUser" type="text" placeholder="Username">
 <input id="adminPass" type="password" placeholder="Password">
 <button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:7px;font-weight:bold;cursor:pointer;">Login</button>
 <p id="loginError" style="color:red;display:none;margin-top:8px;">Wrong Username / Password</p>
+<p id="firebaseStatus" style="font-size:12px;color:#888;margin-top:10px;">Connecting to Cloud...</p>
 </div></div>
 
 <div class="sidebar" id="sidebar">
@@ -58,13 +62,14 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <a onclick="showPage('income',this)">⬆️ Income</a>
 <a onclick="showPage('expense',this)">⬇️ Expenses</a>
 <a onclick="showPage('reports',this)">📑 Reports</a>
+<a onclick="showPage('backup',this)">💾 Data Backup</a>
 <a onclick="showPage('branch',this)">🏢 Branches</a>
 <a onclick="showPage('user',this)">⚙️ Users</a>
 </div>
 </div>
 
 <div class="main">
-<div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><button class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button></div>
+<div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><div><span class="sync" id="syncStatus">● Cloud Connected</span> <button class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button></div></div>
 
 <div id="page-dashboard" class="page active">
 <div class="cards">
@@ -97,39 +102,23 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <select id="mCenter"><option value="">Select Center</option></select>
 <select id="mBranch"><option>Shailkupa</option></select>
 </div>
-<input type="text" id="mAddress" placeholder="Full Address (Optional) - House / Road">
+<input type="text" id="mAddress" placeholder="Full Address (Optional)">
 <button class="btn btn-green" onclick="addMember()">Save Member</button></div>
-<div class="box"><h3>👥 Member List</h3><input type="text" id="mSearch" placeholder="Search by name / phone / village / thana..." oninput="render()"><div id="memberList"></div></div>
+<div class="box"><h3>👥 Member List</h3><input type="text" id="mSearch" placeholder="Search..." oninput="render()"><div id="memberList"></div></div>
 </div>
 
 <div id="page-centers" class="page">
-<div class="box"><h3>➕ Add New Center / Group</h3><div class="form-grid"><input type="text" id="cName" placeholder="Center Name - Example: Center-01 Shailkupa"><input type="text" id="cLeader" placeholder="Center Leader Name"></div><input type="text" id="cDay" placeholder="Meeting Day - Example: Saturday"><button class="btn btn-green" onclick="addCenter()">Save Center</button></div>
+<div class="box"><h3>➕ Add New Center / Group</h3><div class="form-grid"><input type="text" id="cName" placeholder="Center Name"><input type="text" id="cLeader" placeholder="Center Leader"></div><input type="text" id="cDay" placeholder="Meeting Day"><button class="btn btn-green" onclick="addCenter()">Save Center</button></div>
 <div class="box"><h3>🏠 Center List</h3><div id="centerList"></div></div>
 </div>
 
 <div id="page-loans" class="page">
-<div class="box"><h3>➕ Disburse New Loan</h3>
-<div class="form-grid">
-<input type="date" id="lDate">
-<select id="lMember"><option value="">Select Member</option></select>
-<input type="number" id="lAmount" placeholder="Loan Amount">
-<input type="number" id="lInterest" placeholder="Interest % - Example: 10">
-<select id="lFreq"><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option></select>
-<input type="number" id="lInstallments" placeholder="No. of Installments - Example: 40">
-</div>
-<input type="text" id="lPurpose" placeholder="Purpose - Example: Agriculture / Shop / Cow">
-<button class="btn btn-green" onclick="addLoan()">Disburse Loan</button></div>
+<div class="box"><h3>➕ Disburse New Loan</h3><div class="form-grid"><input type="date" id="lDate"><select id="lMember"><option value="">Select Member</option></select><input type="number" id="lAmount" placeholder="Loan Amount"><input type="number" id="lInterest" placeholder="Interest %"><select id="lFreq"><option value="Weekly">Weekly</option><option value="Monthly">Monthly</option></select><input type="number" id="lInstallments" placeholder="No. of Installments"></div><input type="text" id="lPurpose" placeholder="Purpose"><button class="btn btn-green" onclick="addLoan()">Disburse Loan</button></div>
 <div class="box"><h3>💰 Loan Portfolio</h3><div id="loanList"></div></div>
 </div>
 
 <div id="page-collection" class="page">
-<div class="box"><h3>🧾 Collection Sheet - Daily Collection</h3>
-<div class="form-grid">
-<input type="date" id="collDate">
-<select id="collCenter" onchange="renderCollection()"><option value="">All Centers</option></select>
-</div>
-<p style="font-size:13px;color:#555;margin:6px 0;">Select Center to see due members. Enter collection amount and press Collect. It will auto reduce loan balance.</p>
-<div id="collectionList"></div></div>
+<div class="box"><h3>🧾 Collection Sheet</h3><div class="form-grid"><input type="date" id="collDate"><select id="collCenter" onchange="renderCollection()"><option value="">All Centers</option></select></div><div id="collectionList"></div></div>
 <div class="box"><h3>📋 Collection History</h3><div id="collHistory"></div></div>
 </div>
 
@@ -139,60 +128,50 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-income" class="page">
-<div class="box"><h3>➕ Add Income - NGO + Farm</h3>
-<div class="form-grid">
-<input type="date" id="inDate">
-<select id="inCat">
-<option value="">Select Income Category</option>
-<optgroup label="--- NGO Income ---">
-<option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Service Charge / Loan Interest</option><option>Training Fee</option><option>Government Grant</option><option>Bank Interest</option>
-</optgroup>
-<optgroup label="--- Farm Income ---">
-<option>Farm - Milk Sale</option><option>Farm - Egg Sale</option><option>Farm - Cow / Goat Sale</option><option>Farm - Fish Sale</option><option>Farm - Crop / Paddy Sale</option><option>Farm - Vegetable Sale</option><option>Farm - Poultry / Duck Sale</option><option>Farm - Cow Dung / Compost Sale</option><option>Farm - Others Sale</option>
-</optgroup>
-<optgroup label="--- Others ---"><option>Others</option></optgroup>
-</select>
-<input type="number" id="inAmt" placeholder="Amount">
-<input type="text" id="inSource" placeholder="Source / From Whom - Example: Dairy Farm / Donor">
-</div>
-<input type="text" id="inNote" placeholder="Description - Example: 20 Liter Milk Sale">
-<button class="btn btn-green" onclick="addEntry('income')">Save Income</button></div>
+<div class="box"><h3>➕ Add Income - NGO + Farm</h3><div class="form-grid"><input type="date" id="inDate"><select id="inCat"><option value="">Select Category</option><optgroup label="NGO Income"><option>Donation</option><option>Project Fund</option><option>Membership Fee</option><option>Service Charge / Loan Interest</option><option>Training Fee</option><option>Government Grant</option><option>Bank Interest</option></optgroup><optgroup label="Farm Income"><option>Farm - Milk Sale</option><option>Farm - Egg Sale</option><option>Farm - Cow / Goat Sale</option><option>Farm - Fish Sale</option><option>Farm - Crop / Paddy Sale</option><option>Farm - Vegetable Sale</option><option>Farm - Poultry / Duck Sale</option><option>Farm - Cow Dung / Compost Sale</option><option>Farm - Others Sale</option></optgroup><option>Others</option></select><input type="number" id="inAmt" placeholder="Amount"><input type="text" id="inSource" placeholder="Source"></div><input type="text" id="inNote" placeholder="Description"><button class="btn btn-green" onclick="addEntry('income')">Save Income</button></div>
 <div class="box"><h3>Income Records</h3><div id="incomeList"></div></div>
 </div>
 
 <div id="page-expense" class="page">
-<div class="box"><h3>➕ Add Expense - NGO + Farm</h3>
-<div class="form-grid">
-<input type="date" id="exDate">
-<select id="exCat">
-<option value="">Select Expense Category</option>
-<optgroup label="--- NGO Expense ---">
-<option>Salary</option><option>Office Rent</option><option>Office Stationery</option><option>Travel / TA-DA</option><option>Meeting / Training</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Electricity / Bill</option><option>Mobile / Internet Bill</option>
-</optgroup>
-<optgroup label="--- Farm Expense ---">
-<option>Farm - Cow Feed / Bhushi</option><option>Farm - Fish Feed</option><option>Farm - Poultry Feed</option><option>Farm - Medicine / Vaccine</option><option>Farm - Doctor / Vet Fee</option><option>Farm - Farm Labour</option><option>Farm - Cow / Goat Purchase</option><option>Farm - Fish Fingerling Purchase</option><option>Farm - Chick / Duck Purchase</option><option>Farm - Seeds / Fertilizer</option><option>Farm - Shed Repair / Maintenance</option><option>Farm - Transport</option><option>Farm - Others</option>
-</optgroup>
-<optgroup label="--- Others ---"><option>Others</option></optgroup>
-</select>
-<input type="number" id="exAmt" placeholder="Amount">
-<input type="text" id="exSource" placeholder="Paid To / Shop Name - Example: Feed Shop">
-</div>
-<input type="text" id="exNote" placeholder="Description - Example: 2 Bag Cow Feed">
-<button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button></div>
+<div class="box"><h3>➕ Add Expense - NGO + Farm</h3><div class="form-grid"><input type="date" id="exDate"><select id="exCat"><option value="">Select Category</option><optgroup label="NGO Expense"><option>Salary</option><option>Office Rent</option><option>Office Stationery</option><option>Travel / TA-DA</option><option>Meeting / Training</option><option>Agriculture Project</option><option>Education Project</option><option>Health Project</option><option>Electricity / Bill</option><option>Mobile / Internet Bill</option></optgroup><optgroup label="Farm Expense"><option>Farm - Cow Feed / Bhushi</option><option>Farm - Fish Feed</option><option>Farm - Poultry Feed</option><option>Farm - Medicine / Vaccine</option><option>Farm - Doctor / Vet Fee</option><option>Farm - Farm Labour</option><option>Farm - Cow / Goat Purchase</option><option>Farm - Fish Fingerling Purchase</option><option>Farm - Chick / Duck Purchase</option><option>Farm - Seeds / Fertilizer</option><option>Farm - Shed Repair / Maintenance</option><option>Farm - Transport</option><option>Farm - Others</option></optgroup><option>Others</option></select><input type="number" id="exAmt" placeholder="Amount"><input type="text" id="exSource" placeholder="Paid To"></div><input type="text" id="exNote" placeholder="Description"><button class="btn btn-blue" onclick="addEntry('expense')">Save Expense</button></div>
 <div class="box"><h3>Expense Records</h3><div id="expenseList"></div></div>
 </div>
 
 <div id="page-reports" class="page">
-<div class="box"><h3>📑 Reports</h3><div class="form-grid"><input type="month" id="repMonth" onchange="render()"><select id="repType" onchange="render()"><option value="all">All Transactions</option><option value="collection">Collection Only</option><option value="income">Income Only</option><option value="expense">Expense Only</option></select></div><p id="repSummary" style="font-weight:bold;margin:10px 0;"></p><button class="btn btn-blue" onclick="window.print()">🖨️ Print / PDF</button></div>
+<div class="box"><h3>📑 Reports</h3><div class="form-grid"><input type="month" id="repMonth" onchange="render()"><select id="repType" onchange="render()"><option value="all">All</option><option value="collection">Collection Only</option><option value="income">Income Only</option><option value="expense">Expense Only</option></select></div><p id="repSummary" style="font-weight:bold;margin:10px 0;"></p><button class="btn btn-blue" onclick="window.print()">🖨️ Print / PDF</button></div>
 <div class="box"><h3>Report Result</h3><div id="reportList"></div></div>
 </div>
 
+<div id="page-backup" class="page">
+<div class="box"><h3>💾 Data Backup - Cloud + Local</h3><p style="font-size:13px;">Firebase এ ডাটা Auto Save হয়। তারপরও সপ্তাহে ১ বার নিচে Backup ডাউনলোড করে Gmail এ রাখবেন।</p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn btn-purple" onclick="exportJSON()">⬇️ Download Backup</button><button class="btn btn-green" onclick="exportCSV()">📊 Download Excel</button></div><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"><br><button class="btn btn-orange" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup to Cloud</button></div>
+</div>
+
 <div id="page-branch" class="page"><div class="box"><h3>➕ Add Branch</h3><div class="form-grid"><input type="text" id="bName" placeholder="Branch Name"><input type="text" id="bManager" placeholder="Manager"></div><button class="btn btn-green" onclick="addBranch()">Save Branch</button></div><div class="box"><h3>Branch List</h3><div id="branchList"></div></div></div>
-<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role - Field Officer / Manager"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><input type="password" id="oldPass" placeholder="Old Password"><input type="password" id="newAdminPass" placeholder="New Password"><button class="btn btn-orange" onclick="changeAdminPass()">Change Password</button></div></div>
+<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><input type="password" id="oldPass" placeholder="Old Password"><input type="password" id="newAdminPass" placeholder="New Password"><button class="btn btn-orange" onclick="changeAdminPass()">Change Password</button></div></div>
 
 </div>
 
 <script>
+// ======== SDO Firebase Config - Connected ========
+const firebaseConfig = {
+  apiKey: "AIzaSyA43GzKlBoZ8UGKi9eWxEJCuWOl-2ovvAY",
+  authDomain: "sdo-financial-system.firebaseapp.com",
+  projectId: "sdo-financial-system",
+  storageBucket: "sdo-financial-system.firebasestorage.app",
+  messagingSenderId: "163571102125",
+  appId: "1:163571102125:web:de3cce850967c44a18b124",
+  measurementId: "G-ECJ509PDPL"
+};
+// ===============================================
+let db=null, useFirebase=false;
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  useFirebase=true;
+  document.getElementById('firebaseStatus').innerText='✅ Cloud Connected - sdo-financial-system';
+  document.getElementById('firebaseStatus').style.color='green';
+}catch(e){ console.log('Firebase error',e); document.getElementById('firebaseStatus').innerText='⚠️ Cloud connect failed - Local Mode'; }
+
 function getPass(){ return localStorage.getItem('sdo_admin_pass')||'sdo1234'; }
 function doLogin(){
   var u=document.getElementById('adminUser').value.trim(), p=document.getElementById('adminPass').value.trim();
@@ -201,7 +180,8 @@ function doLogin(){
   else document.getElementById('loginError').style.display='block';
 }
 if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
-function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
+function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',backup:'💾 Data Backup',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
+
 let members=JSON.parse(localStorage.getItem('sdo_members')||'[]');
 let centers=JSON.parse(localStorage.getItem('sdo_centers')||'[{"name":"Center-01 Shailkupa","leader":"","day":"Saturday"}]');
 let loans=JSON.parse(localStorage.getItem('sdo_loans2')||'[]');
@@ -210,31 +190,55 @@ let savings=JSON.parse(localStorage.getItem('sdo_savings')||'[]');
 let data=JSON.parse(localStorage.getItem('sdo_finance')||'[]');
 let branches=JSON.parse(localStorage.getItem('sdo_branches')||'[{"name":"Shailkupa","manager":"Admin"}]');
 let users=JSON.parse(localStorage.getItem('sdo_users')||'[]');
-function saveAll(){ localStorage.setItem('sdo_members',JSON.stringify(members)); localStorage.setItem('sdo_centers',JSON.stringify(centers)); localStorage.setItem('sdo_loans2',JSON.stringify(loans)); localStorage.setItem('sdo_collections',JSON.stringify(collections)); localStorage.setItem('sdo_savings',JSON.stringify(savings)); localStorage.setItem('sdo_finance',JSON.stringify(data)); localStorage.setItem('sdo_branches',JSON.stringify(branches)); localStorage.setItem('sdo_users',JSON.stringify(users)); }
-function fmt(n){ return '৳ '+Number(n||0).toLocaleString('en-IN'); }
-function addMember(){
-  let n=document.getElementById('mName').value.trim();
-  let father=document.getElementById('mFather').value.trim();
-  let ph=document.getElementById('mPhone').value.trim();
-  let nid=document.getElementById('mNID').value.trim();
-  let village=document.getElementById('mVillage').value.trim();
-  let post=document.getElementById('mPost').value.trim();
-  let thana=document.getElementById('mThana').value.trim();
-  let district=document.getElementById('mDistrict').value.trim();
-  let c=document.getElementById('mCenter').value;
-  let br=document.getElementById('mBranch').value;
-  let addr=document.getElementById('mAddress').value.trim();
-  if(!n){alert('Enter Member Name');return;}
-  if(!father){alert('Enter Husband / Father Name');return;}
-  if(!ph){alert('Enter Mobile Number');return;}
-  if(!village||!post||!thana||!district){alert('Enter Village, Post, Thana and District');return;}
-  members.unshift({name:n,father:father,phone:ph,nid:nid,village:village,post:post,thana:thana,district:district,center:c,branch:br,address:addr});
-  saveAll(); alert('Member Added Successfully!'); render();
+
+async function saveAll(){
+  localStorage.setItem('sdo_members',JSON.stringify(members));
+  localStorage.setItem('sdo_centers',JSON.stringify(centers));
+  localStorage.setItem('sdo_loans2',JSON.stringify(loans));
+  localStorage.setItem('sdo_collections',JSON.stringify(collections));
+  localStorage.setItem('sdo_savings',JSON.stringify(savings));
+  localStorage.setItem('sdo_finance',JSON.stringify(data));
+  localStorage.setItem('sdo_branches',JSON.stringify(branches));
+  localStorage.setItem('sdo_users',JSON.stringify(users));
+  if(useFirebase && db){
+    try{
+      await db.collection('sdo_data').doc('main').set({members,centers,loans,collections,savings,data,branches,users,updatedAt:new Date().toISOString()});
+      document.getElementById('syncStatus').innerText='● Cloud Saved '+new Date().toLocaleTimeString('en-GB');
+    }catch(e){ console.log('Cloud save failed - Check Firestore Rules',e); document.getElementById('syncStatus').innerText='⚠️ Cloud Save Failed - Check Rules'; }
+  }
 }
+async function loadFromCloud(){
+  if(!useFirebase || !db) return;
+  try{
+    let doc=await db.collection('sdo_data').doc('main').get();
+    if(doc.exists){
+      let d=doc.data();
+      members=d.members||members; centers=d.centers||centers; loans=d.loans||loans; collections=d.collections||collections; savings=d.savings||savings; data=d.data||data; branches=d.branches||branches; users=d.users||users;
+      render();
+      document.getElementById('syncStatus').innerText='● Cloud Synced';
+    }
+    db.collection('sdo_data').doc('main').onSnapshot(snap=>{
+      if(snap.exists){
+        let d=snap.data();
+        members=d.members||[]; centers=d.centers||[]; loans=d.loans||[]; collections=d.collections||[]; savings=d.savings||[]; data=d.data||[]; branches=d.branches||[]; users=d.users||[];
+        localStorage.setItem('sdo_members',JSON.stringify(members)); localStorage.setItem('sdo_centers',JSON.stringify(centers)); localStorage.setItem('sdo_loans2',JSON.stringify(loans)); localStorage.setItem('sdo_collections',JSON.stringify(collections)); localStorage.setItem('sdo_savings',JSON.stringify(savings)); localStorage.setItem('sdo_finance',JSON.stringify(data)); localStorage.setItem('sdo_branches',JSON.stringify(branches)); localStorage.setItem('sdo_users',JSON.stringify(users));
+        render();
+      }
+    });
+  }catch(e){ console.log('Cloud load failed',e); }
+}
+loadFromCloud();
+
+function fmt(n){ return '৳ '+Number(n||0).toLocaleString('en-IN'); }
+function getAllData(){ return {members,centers,loans,collections,savings,data,branches,users,exportedAt:new Date().toLocaleString('en-GB')}; }
+function exportJSON(){ let blob=new Blob([JSON.stringify(getAllData(),null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); alert('Backup Downloaded!'); }
+function exportCSV(){ let rows=[['Type','Date','Name','Category','Amount','Details']]; members.forEach(m=>rows.push(['Member','',m.name,m.center||'', '',m.village+', '+m.post+', '+m.thana+', '+m.district])); loans.forEach(l=>rows.push(['Loan',l.date,l.member,'Loan',l.amt,'Due: '+l.due])); collections.forEach(c=>rows.push(['Collection',c.date,c.member,c.center||'',c.collect,'Due Left: '+c.dueLeft])); savings.forEach(s=>rows.push(['Savings',s.date,s.member,s.type,s.amt,''])); data.forEach(d=>rows.push([d.type,d.date,d.src||'',d.cat,d.amt,d.note||''])); let csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'); let blob=new Blob(['\ufeff'+csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Report-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); alert('Excel File Downloaded!'); }
+function importData(e){ let file=e.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(){ try{ let j=JSON.parse(reader.result); if(!confirm('Restore করলে Cloud এর ডাটা বদলে যাবে। নিশ্চিত?')) return; members=j.members||[]; centers=j.centers||[]; loans=j.loans||[]; collections=j.collections||[]; savings=j.savings||[]; data=j.data||[]; branches=j.branches||[]; users=j.users||[]; saveAll(); alert('Restored to Cloud!'); render(); }catch(err){ alert('Backup file damaged!'); } }; reader.readAsText(file); }
+function addMember(){ let n=document.getElementById('mName').value.trim(); let father=document.getElementById('mFather').value.trim(); let ph=document.getElementById('mPhone').value.trim(); let nid=document.getElementById('mNID').value.trim(); let village=document.getElementById('mVillage').value.trim(); let post=document.getElementById('mPost').value.trim(); let thana=document.getElementById('mThana').value.trim(); let district=document.getElementById('mDistrict').value.trim(); let c=document.getElementById('mCenter').value; let br=document.getElementById('mBranch').value; let addr=document.getElementById('mAddress').value.trim(); if(!n){alert('Enter Member Name');return;} if(!father){alert('Enter Husband / Father Name');return;} if(!ph){alert('Enter Mobile');return;} if(!village||!post||!thana||!district){alert('Enter Village, Post, Thana, District');return;} members.unshift({name:n,father:father,phone:ph,nid:nid,village:village,post:post,thana:thana,district:district,center:c,branch:br,address:addr}); saveAll(); alert('Member Added & Cloud Saved!'); render(); }
 function delMember(i){ if(confirm('Delete member?')){ members.splice(i,1); saveAll(); render(); } }
 function addCenter(){ let n=document.getElementById('cName').value.trim(), l=document.getElementById('cLeader').value, d=document.getElementById('cDay').value; if(!n){alert('Enter Center Name');return;} centers.unshift({name:n,leader:l,day:d}); saveAll(); alert('Center Added!'); render(); }
 function delCenter(i){ if(confirm('Delete center?')){ centers.splice(i,1); saveAll(); render(); } }
-function addLoan(){ let d=document.getElementById('lDate').value, mi=document.getElementById('lMember').value, amt=parseFloat(document.getElementById('lAmount').value), intr=parseFloat(document.getElementById('lInterest').value)||0, freq=document.getElementById('lFreq').value, inst=parseInt(document.getElementById('lInstallments').value)||1, pur=document.getElementById('lPurpose').value; if(!d||mi===''||!amt){alert('Select Date, Member and Amount');return;} let mem=members[parseInt(mi)]; let total=amt+(amt*intr/100); let per=Math.round(total/inst); loans.unshift({date:d,member:mem.name,phone:mem.phone||'',center:mem.center||'',amt:amt,intr:intr,freq:freq,inst:inst,total:total,per:per,paid:0,due:total,purpose:pur,status:'Active'}); saveAll(); alert('Loan Disbursed! Per '+freq+' Installment: '+fmt(per)); render(); }
+function addLoan(){ let d=document.getElementById('lDate').value, mi=document.getElementById('lMember').value, amt=parseFloat(document.getElementById('lAmount').value), intr=parseFloat(document.getElementById('lInterest').value)||0, freq=document.getElementById('lFreq').value, inst=parseInt(document.getElementById('lInstallments').value)||1, pur=document.getElementById('lPurpose').value; if(!d||mi===''||!amt){alert('Select Date, Member and Amount');return;} let mem=members[parseInt(mi)]; let total=amt+(amt*intr/100); let per=Math.round(total/inst); loans.unshift({date:d,member:mem.name,phone:mem.phone||'',center:mem.center||'',amt:amt,intr:intr,freq:freq,inst:inst,total:total,per:per,paid:0,due:total,purpose:pur,status:'Active'}); saveAll(); alert('Loan Disbursed! Per '+freq+': '+fmt(per)); render(); }
 function delLoan(i){ if(confirm('Delete loan?')){ loans.splice(i,1); saveAll(); render(); } }
 function addSaving(){ let d=document.getElementById('sDate').value, mi=document.getElementById('sMember').value, ty=document.getElementById('sType').value, amt=parseFloat(document.getElementById('sAmt').value); if(!d||mi===''||!amt){alert('Select Date, Member and Amount');return;} let mem=members[parseInt(mi)]; savings.unshift({date:d,member:mem.name,type:ty,amt:amt}); saveAll(); alert('Saved!'); render(); }
 function delSaving(i){ if(confirm('Delete?')){ savings.splice(i,1); saveAll(); render(); } }
@@ -245,46 +249,24 @@ function delBranch(i){ if(confirm('Delete branch?')){ branches.splice(i,1); save
 function addUser(){ let u=document.getElementById('uName').value.trim(), p=document.getElementById('uPass').value, r=document.getElementById('uRole').value; if(!u||!p){alert('Enter Username and Password');return;} users.unshift({user:u,pass:p,role:r}); saveAll(); alert('User Added!'); render(); }
 function delUser(i){ if(confirm('Delete user?')){ users.splice(i,1); saveAll(); render(); } }
 function changeAdminPass(){ let o=document.getElementById('oldPass').value, n=document.getElementById('newAdminPass').value; if(o!==getPass()){alert('Old password wrong');return;} if(!n){alert('Enter new password');return;} localStorage.setItem('sdo_admin_pass',n); alert('Password Changed!'); }
-function collectLoan(i,amtInputId){
-  let amt=parseFloat(document.getElementById(amtInputId).value);
-  if(!amt||amt<=0){alert('Enter collection amount');return;}
-  if(amt>loans[i].due){alert('Amount is more than due! Due: '+fmt(loans[i].due));return;}
-  let d=document.getElementById('collDate').value||new Date().toISOString().slice(0,10);
-  loans[i].paid+=amt; loans[i].due-=amt; if(loans[i].due<=0){ loans[i].due=0; loans[i].status='Paid'; }
-  collections.unshift({date:d,member:loans[i].member,center:loans[i].center,loanAmt:loans[i].amt,collect:amt,dueLeft:loans[i].due});
-  saveAll(); alert('Collected '+fmt(amt)+' from '+loans[i].member); render();
-}
-function renderCollection(){
-  let c=document.getElementById('collCenter').value;
-  let h='<table><tr><th>Member</th><th>Center</th><th>Loan</th><th>Due</th><th>Collect Amount</th><th></th></tr>';
-  let found=false;
-  loans.forEach((l,i)=>{ if(l.status!=='Active') return; if(c && l.center!==c) return; found=true; h+=`<tr><td>${l.member}<br><small>${l.purpose||''} - ${l.freq} ${fmt(l.per)}</small></td><td>${l.center||''}</td><td>${fmt(l.amt)}</td><td><b style="color:#d32f2f">${fmt(l.due)}</b><br><small>Paid: ${fmt(l.paid)}</small></td><td><input type="number" id="collAmt${i}" placeholder="${l.per}" value="${l.per}"></td><td><button class="pay" onclick="collectLoan(${i},'collAmt${i}')">Collect</button></td></tr>`; });
-  if(!found) h+='<tr><td colspan="6" style="text-align:center;color:#777;">No due loans in this center</td></tr>';
-  document.getElementById('collectionList').innerHTML=h+'</table>';
-}
+function collectLoan(i,amtInputId){ let amt=parseFloat(document.getElementById(amtInputId).value); if(!amt||amt<=0){alert('Enter amount');return;} if(amt>loans[i].due){alert('More than due! Due: '+fmt(loans[i].due));return;} let d=document.getElementById('collDate').value||new Date().toISOString().slice(0,10); loans[i].paid+=amt; loans[i].due-=amt; if(loans[i].due<=0){ loans[i].due=0; loans[i].status='Paid'; } collections.unshift({date:d,member:loans[i].member,center:loans[i].center,loanAmt:loans[i].amt,collect:amt,dueLeft:loans[i].due}); saveAll(); alert('Collected '+fmt(amt)+' from '+loans[i].member); render(); }
+function renderCollection(){ let c=document.getElementById('collCenter').value; let h='<table><tr><th>Member</th><th>Center</th><th>Loan</th><th>Due</th><th>Collect</th><th></th></tr>'; let found=false; loans.forEach((l,i)=>{ if(l.status!=='Active') return; if(c && l.center!==c) return; found=true; h+=`<tr><td>${l.member}<br><small>${l.purpose||''} - ${l.freq} ${fmt(l.per)}</small></td><td>${l.center||''}</td><td>${fmt(l.amt)}</td><td><b style="color:#d32f2f">${fmt(l.due)}</b><br><small>Paid: ${fmt(l.paid)}</small></td><td><input type="number" id="collAmt${i}" value="${l.per}"></td><td><button class="pay" onclick="collectLoan(${i},'collAmt${i}')">Collect</button></td></tr>`; }); if(!found) h+='<tr><td colspan="6" style="text-align:center;color:#777;">No due loans</td></tr>'; document.getElementById('collectionList').innerHTML=h+'</table>'; }
 function render(){
   let cOpt='<option value="">Select Center</option>'; centers.forEach(c=>{ cOpt+=`<option>${c.name}</option>`; }); document.getElementById('mCenter').innerHTML=cOpt;
   let collOpt='<option value="">All Centers</option>'; centers.forEach(c=>{ collOpt+=`<option>${c.name}</option>`; }); let cc=document.getElementById('collCenter'); let prev=cc.value; cc.innerHTML=collOpt; cc.value=prev;
   let mOpt='<option value="">Select Member</option>'; members.forEach((m,i)=>{ mOpt+=`<option value="${i}">${m.name} - ${m.center||''}</option>`; }); ['lMember','sMember'].forEach(id=>{ document.getElementById(id).innerHTML=mOpt; });
   let bOpt=''; branches.forEach(b=>{ bOpt+=`<option>${b.name}</option>`; }); document.getElementById('mBranch').innerHTML=bOpt;
   let s=(document.getElementById('mSearch').value||'').toLowerCase();
-  let mh='<table><tr><th>Member Name</th><th>Phone</th><th>Address - Village, Post, Thana, District</th><th>Center</th><th></th></tr>'; members.forEach((m,i)=>{ if(s && !(m.name+' '+m.phone+' '+m.village+' '+m.thana+' '+m.district+' '+m.center).toLowerCase().includes(s)) return; mh+=`<tr><td>${m.name}<br><small>Husband/Father: ${m.father||''}<br>NID: ${m.nid||''}</small></td><td>${m.phone||''}</td><td>${m.village||''}, ${m.post||''}<br>${m.thana||''}, ${m.district||''}<br><small>${m.address||''}</small></td><td>${m.center||''}<br><small>${m.branch||''}</small></td><td><button class="del" onclick="delMember(${i})">X</button></td></tr>`; }); document.getElementById('memberList').innerHTML=mh+'</table>';
-  let ch='<table><tr><th>Center Name</th><th>Leader</th><th>Meeting Day</th><th>Members</th><th></th></tr>'; centers.forEach((c,i)=>{ let cnt=members.filter(m=>m.center==c.name).length; ch+=`<tr><td>${c.name}</td><td>${c.leader||''}</td><td>${c.day||''}</td><td>${cnt}</td><td><button class="del" onclick="delCenter(${i})">X</button></td></tr>`; }); document.getElementById('centerList').innerHTML=ch+'</table>';
-  let lh='<table><tr><th>Date</th><th>Member</th><th>Loan</th><th>Per Installment</th><th>Paid / Due</th><th>Status</th><th></th></tr>'; loans.forEach((l,i)=>{ lh+=`<tr><td>${l.date}</td><td>${l.member}<br><small>${l.center||''} | ${l.purpose||''}</small></td><td>${fmt(l.amt)}<br><small>${l.intr}% | Total ${fmt(l.total)}</small></td><td>${fmt(l.per)} / ${l.freq}<br><small>${l.inst} installments</small></td><td>${fmt(l.paid)} / <b>${fmt(l.due)}</b></td><td><span class="badge ${l.status=='Active'?'badge-active':'badge-paid'}">${l.status}</span></td><td><button class="del" onclick="delLoan(${i})">X</button></td></tr>`; }); document.getElementById('loanList').innerHTML=loans.length?lh+'</table>':'<p style="color:#777;text-align:center;">No loans yet</p>';
+  let mh='<table><tr><th>Member</th><th>Phone</th><th>Address</th><th>Center</th><th></th></tr>'; members.forEach((m,i)=>{ if(s && !(m.name+' '+m.phone+' '+m.village+' '+m.thana+' '+m.district).toLowerCase().includes(s)) return; mh+=`<tr><td>${m.name}<br><small>Husband/Father: ${m.father||''}<br>NID: ${m.nid||''}</small></td><td>${m.phone||''}</td><td>${m.village||''}, ${m.post||''}<br>${m.thana||''}, ${m.district||''}</td><td>${m.center||''}</td><td><button class="del" onclick="delMember(${i})">X</button></td></tr>`; }); document.getElementById('memberList').innerHTML=mh+'</table>';
+  let ch='<table><tr><th>Center</th><th>Leader</th><th>Day</th><th>Members</th><th></th></tr>'; centers.forEach((c,i)=>{ let cnt=members.filter(m=>m.center==c.name).length; ch+=`<tr><td>${c.name}</td><td>${c.leader||''}</td><td>${c.day||''}</td><td>${cnt}</td><td><button class="del" onclick="delCenter(${i})">X</button></td></tr>`; }); document.getElementById('centerList').innerHTML=ch+'</table>';
+  let lh='<table><tr><th>Date</th><th>Member</th><th>Loan</th><th>Per Installment</th><th>Paid / Due</th><th>Status</th><th></th></tr>'; loans.forEach((l,i)=>{ lh+=`<tr><td>${l.date}</td><td>${l.member}<br><small>${l.center||''} | ${l.purpose||''}</small></td><td>${fmt(l.amt)}<br><small>${l.intr}% | Total ${fmt(l.total)}</small></td><td>${fmt(l.per)} / ${l.freq}</td><td>${fmt(l.paid)} / <b>${fmt(l.due)}</b></td><td><span class="badge ${l.status=='Active'?'badge-active':'badge-paid'}">${l.status}</span></td><td><button class="del" onclick="delLoan(${i})">X</button></td></tr>`; }); document.getElementById('loanList').innerHTML=loans.length?lh+'</table>':'<p style="color:#777;text-align:center;">No loans yet</p>';
   let svH='<table><tr><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th></th></tr>'; let saveBal=0; savings.forEach((sv,i)=>{ if(sv.type=='Deposit') saveBal+=sv.amt; else saveBal-=sv.amt; svH+=`<tr><td>${sv.date}</td><td>${sv.member}</td><td>${sv.type}</td><td>${fmt(sv.amt)}</td><td><button class="del" onclick="delSaving(${i})">X</button></td></tr>`; }); document.getElementById('savingList').innerHTML=savings.length?svH+'</table>':'<p style="color:#777;text-align:center;">No savings yet</p>';
   let inc=0,exp=0,incH='<table><tr><th>Date</th><th>Category</th><th>Source</th><th>Amount</th><th></th></tr>',expH='<table><tr><th>Date</th><th>Category</th><th>Paid To</th><th>Amount</th><th></th></tr>';
   data.forEach((d,i)=>{ if(d.type=='income'){inc+=d.amt; incH+=`<tr><td>${d.date}</td><td>${d.cat}<br><small>${d.note||''}</small></td><td>${d.src||''}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} else {exp+=d.amt; expH+=`<tr><td>${d.date}</td><td>${d.cat}<br><small>${d.note||''}</small></td><td>${d.src||''}</td><td>${fmt(d.amt)}</td><td><button class="del" onclick="delEntry(${i})">X</button></td></tr>`;} });
   document.getElementById('incomeList').innerHTML=incH+'</table>'; document.getElementById('expenseList').innerHTML=expH+'</table>';
   let today=new Date().toISOString().slice(0,10); let todayColl=0; collections.forEach(c=>{ if(c.date==today) todayColl+=c.collect; });
   let activeLoan=0; loans.forEach(l=>{ if(l.status=='Active') activeLoan+=l.due; });
-  document.getElementById('dMembers').innerText=members.length;
-  document.getElementById('dCenters').innerText=centers.length;
-  document.getElementById('dLoans').innerText=fmt(activeLoan);
-  document.getElementById('dTodayColl').innerText=fmt(todayColl);
-  document.getElementById('dSavings').innerText=fmt(saveBal);
-  document.getElementById('dInc').innerText=fmt(inc);
-  document.getElementById('dExp').innerText=fmt(exp);
-  document.getElementById('dBal').innerText=fmt(inc-exp+todayColl);
+  document.getElementById('dMembers').innerText=members.length; document.getElementById('dCenters').innerText=centers.length; document.getElementById('dLoans').innerText=fmt(activeLoan); document.getElementById('dTodayColl').innerText=fmt(todayColl); document.getElementById('dSavings').innerText=fmt(saveBal); document.getElementById('dInc').innerText=fmt(inc); document.getElementById('dExp').innerText=fmt(exp); document.getElementById('dBal').innerText=fmt(inc-exp+todayColl);
   let rcH='<table><tr><th>Date</th><th>Member</th><th>Center</th><th>Collected</th><th>Due Left</th></tr>'; collections.slice(0,10).forEach(c=>{ rcH+=`<tr><td>${c.date}</td><td>${c.member}</td><td>${c.center||''}</td><td>${fmt(c.collect)}</td><td>${fmt(c.dueLeft)}</td></tr>`; }); document.getElementById('recentColl').innerHTML=collections.length?rcH+'</table>':'<p style="color:#777;text-align:center;">No collections yet</p>';
   let dlH='<table><tr><th>Member</th><th>Center</th><th>Due</th><th>Per Installment</th></tr>'; loans.filter(l=>l.status=='Active').slice(0,10).forEach(l=>{ dlH+=`<tr><td>${l.member}</td><td>${l.center||''}</td><td>${fmt(l.due)}</td><td>${fmt(l.per)} / ${l.freq}</td></tr>`; }); document.getElementById('dueLoans').innerHTML=loans.filter(l=>l.status=='Active').length?dlH+'</table>':'<p style="color:#777;text-align:center;">No due loans</p>';
   let ch2='<table><tr><th>Date</th><th>Member</th><th>Center</th><th>Collected</th></tr>'; collections.slice(0,20).forEach(c=>{ ch2+=`<tr><td>${c.date}</td><td>${c.member}</td><td>${c.center||''}</td><td>${fmt(c.collect)}</td></tr>`; }); let chEl=document.getElementById('collHistory'); if(chEl) chEl.innerHTML=collections.length?ch2+'</table>':'<p style="color:#777;text-align:center;">No collections yet</p>';
