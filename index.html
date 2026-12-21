@@ -75,7 +75,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><div><span class="sync" id="syncStatus">● Secure Cloud</span> <button class="logout" onclick="doLogout()">Logout</button></div></div>
 
 <div id="page-dashboard" class="page active">
-<div class="box" style="border-left:4px solid #0a7a42;display:flex;justify-content:space-between;align-items:center;"><div><h3 style="margin:0;">☁️ Auto Backup: <span class="auto-badge">ON</span> <span class="lock-badge">🔒 Locked</span></h3><p style="font-size:13px;color:#555;margin-top:4px;">Last Auto Backup: <b id="lastAutoBackup">Checking...</b><br><span style="color:#0a7a42;">শুধু Login করা User ই ডাটা দেখতে পারবে।</span></p></div><button class="btn btn-purple" style="width:auto;padding:10px 16px;" onclick="manualBackup()">Backup Now</button></div>
+<div class="box" style="border-left:4px solid #0a7a42;display:flex;justify-content:space-between;align-items:center;"><div><h3 style="margin:0;">☁️ Auto Backup: <span class="auto-badge">ON</span> <span class="lock-badge">🔒 Locked</span></h3><p style="font-size:13px;color:#555;margin-top:4px;">Last Auto Backup: <b id="lastAutoBackup">Checking...</b><br><span style="color:#0a7a42;">প্রতিবার Save করলেই Cloud এ Auto Backup হচ্ছে।</span></p></div><button class="btn btn-purple" style="width:auto;padding:10px 16px;" onclick="manualBackup()">Backup Now</button></div>
 <div class="cards">
 <div class="card"><small>Total Members</small><b id="dMembers">0</b></div>
 <div class="card"><small>Total Centers</small><b id="dCenters">0</b></div>
@@ -152,7 +152,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-branch" class="page"><div class="box"><h3>➕ Add Branch</h3><div class="form-grid"><input type="text" id="bName" placeholder="Branch Name"><input type="text" id="bManager" placeholder="Manager"></div><button class="btn btn-green" onclick="addBranch()">Save Branch</button></div><div class="box"><h3>Branch List</h3><div id="branchList"></div></div></div>
-<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><p style="font-size:12px;color:#666;">Admin Password এখন Firebase Authentication এ থাকে। বদলাতে Firebase → Authentication → User → Reset / Delete করে নতুন User বানান।</p></div></div>
+<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><p style="font-size:12px;color:#666;">Admin Password এখন Firebase Authentication এ থাকে। বদলাতে Firebase → Authentication → User → Delete করে নতুন User বানান।</p></div></div>
 
 </div>
 
@@ -180,50 +180,51 @@ async function doLogin(){
   var u=document.getElementById('adminUser').value.trim(), p=document.getElementById('adminPass').value.trim();
   document.getElementById('loginError').style.display='none';
   if(!u||!p){ document.getElementById('loginError').innerText='Enter Username and Password'; document.getElementById('loginError').style.display='block'; return; }
-  // Username -> Email mapping: admin => admin@sdo.com, অন্য User => username@sdo.com
   let email = u.includes('@') ? u : u.toLowerCase()+'@sdo.com';
   try{
-    if(useFirebase && auth){
-      await auth.signInWithEmailAndPassword(email, p);
-      localStorage.setItem('sdo_logged_in','yes');
-      localStorage.setItem('sdo_login_user',u);
-      document.getElementById('loginBox').style.display='none';
-      loadFromCloud();
-    } else {
-      // Fallback local login if Firebase not ready
-      if(u=='admin' && p==localStorage.getItem('sdo_admin_pass')||p=='sdo1234'){ localStorage.setItem('sdo_logged_in','yes'); document.getElementById('loginBox').style.display='none'; }
-      else throw new Error('login failed');
-    }
+    await auth.signInWithEmailAndPassword(email, p);
+    localStorage.setItem('sdo_login_user',u);
+    document.getElementById('loginBox').style.display='none';
+    loadFromCloud();
   }catch(e){
-    console.log('Login failed',e);
-    document.getElementById('loginError').innerText='Wrong Username / Password - Firebase Auth এ User বানানো আছে কিনা দেখেন';
+    document.getElementById('loginError').innerText='Wrong Username / Password';
     document.getElementById('loginError').style.display='block';
   }
 }
 async function doLogout(){
   try{ if(auth) await auth.signOut(); }catch(e){}
-  localStorage.removeItem('sdo_logged_in');
+  localStorage.removeItem('sdo_login_user');
   location.reload();
 }
-// Auto check login - Firebase Auth থাকলে Login Box লুকাবে
+// 🔒 STRICT - ঢোকার সাথে সাথে প্রতিবার Login চাইবে, আগের Login মনে রাখবে না
 if(auth){
+  auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+  auth.signOut();
+  document.getElementById('loginBox').style.display='flex';
   auth.onAuthStateChanged(user=>{
     if(user){ document.getElementById('loginBox').style.display='none'; loadFromCloud(); }
     else{ document.getElementById('loginBox').style.display='flex'; }
   });
-} else {
-  if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
+  let lastActivity = Date.now();
+  document.addEventListener('click', ()=>{ lastActivity = Date.now(); });
+  document.addEventListener('keypress', ()=>{ lastActivity = Date.now(); });
+  setInterval(()=>{
+    if(Date.now() - lastActivity > 30*60*1000 && auth.currentUser){
+      alert('Security: 30 মিনিট পর Auto Logout হচ্ছে');
+      doLogout();
+    }
+  }, 60000);
 }
 function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',backup:'💾 Auto Backup',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
 
-let members=JSON.parse(localStorage.getItem('sdo_members')||'[]');
-let centers=JSON.parse(localStorage.getItem('sdo_centers')||'[{"name":"Center-01 Shailkupa","leader":"","day":"Saturday"}]');
-let loans=JSON.parse(localStorage.getItem('sdo_loans2')||'[]');
-let collections=JSON.parse(localStorage.getItem('sdo_collections')||'[]');
-let savings=JSON.parse(localStorage.getItem('sdo_savings')||'[]');
-let data=JSON.parse(localStorage.getItem('sdo_finance')||'[]');
-let branches=JSON.parse(localStorage.getItem('sdo_branches')||'[{"name":"Shailkupa","manager":"Admin"}]');
-let users=JSON.parse(localStorage.getItem('sdo_users')||'[]');
+let members=[];
+let centers=[{"name":"Center-01 Shailkupa","leader":"","day":"Saturday"}];
+let loans=[];
+let collections=[];
+let savings=[];
+let data=[];
+let branches=[{"name":"Shailkupa","manager":"Admin"}];
+let users=[];
 let autoBackups=JSON.parse(localStorage.getItem('sdo_auto_backups')||'[]');
 
 function getAllData(){ return {members,centers,loans,collections,savings,data,branches,users,exportedAt:new Date().toLocaleString('en-GB')}; }
@@ -235,11 +236,11 @@ async function autoBackup(){
   autoBackups.unshift({time:nowStr, members:members.length, loans:loans.length, collections:collections.length});
   autoBackups=autoBackups.slice(0,10);
   localStorage.setItem('sdo_auto_backups',JSON.stringify(autoBackups));
-  if(useFirebase && db){
+  if(useFirebase && db && auth.currentUser){
     try{
       await db.collection('sdo_backups').doc('backup-'+now.toISOString().slice(0,19).replace(/[:T]/g,'-')).set({ ...getAllData(), backupTime: now.toISOString() });
       document.getElementById('syncStatus').innerText='● Auto Backup Done '+now.toLocaleTimeString('en-GB');
-    }catch(e){ console.log('Auto backup failed - Login required',e); }
+    }catch(e){ console.log('Auto backup failed',e); }
   }
   renderBackupList();
 }
@@ -259,30 +260,22 @@ function renderBackupList(){
   document.getElementById('lastAutoBackup2').innerText=last;
 }
 async function saveAll(){
-  localStorage.setItem('sdo_members',JSON.stringify(members));
-  localStorage.setItem('sdo_centers',JSON.stringify(centers));
-  localStorage.setItem('sdo_loans2',JSON.stringify(loans));
-  localStorage.setItem('sdo_collections',JSON.stringify(collections));
-  localStorage.setItem('sdo_savings',JSON.stringify(savings));
-  localStorage.setItem('sdo_finance',JSON.stringify(data));
-  localStorage.setItem('sdo_branches',JSON.stringify(branches));
-  localStorage.setItem('sdo_users',JSON.stringify(users));
-  if(useFirebase && db){
+  if(useFirebase && db && auth.currentUser){
     try{
       await db.collection('sdo_data').doc('main').set({members,centers,loans,collections,savings,data,branches,users,updatedAt:new Date().toISOString()});
       document.getElementById('syncStatus').innerText='● Cloud Saved '+new Date().toLocaleTimeString('en-GB');
       clearTimeout(window._autoTimer);
       window._autoTimer=setTimeout(()=>{ autoBackup(); }, 5000);
-    }catch(e){ console.log('Cloud save failed - Login required',e); }
+    }catch(e){ console.log('Cloud save failed',e); }
   }
 }
 async function loadFromCloud(){
-  if(!useFirebase || !db) return;
+  if(!useFirebase || !db || !auth.currentUser) return;
   try{
     let doc=await db.collection('sdo_data').doc('main').get();
     if(doc.exists){
       let d=doc.data();
-      members=d.members||members; centers=d.centers||centers; loans=d.loans||loans; collections=d.collections||collections; savings=d.savings||savings; data=d.data||data; branches=d.branches||branches; users=d.users||users;
+      members=d.members||[]; centers=d.centers||centers; loans=d.loans||[]; collections=d.collections||[]; savings=d.savings||[]; data=d.data||[]; branches=d.branches||branches; users=d.users||[];
       render();
       document.getElementById('syncStatus').innerText='● Cloud Synced - Locked';
     }
@@ -290,13 +283,12 @@ async function loadFromCloud(){
       if(snap.exists){
         let d=snap.data();
         members=d.members||[]; centers=d.centers||[]; loans=d.loans||[]; collections=d.collections||[]; savings=d.savings||[]; data=d.data||[]; branches=d.branches||[]; users=d.users||[];
-        localStorage.setItem('sdo_members',JSON.stringify(members)); localStorage.setItem('sdo_centers',JSON.stringify(centers)); localStorage.setItem('sdo_loans2',JSON.stringify(loans)); localStorage.setItem('sdo_collections',JSON.stringify(collections)); localStorage.setItem('sdo_savings',JSON.stringify(savings)); localStorage.setItem('sdo_finance',JSON.stringify(data)); localStorage.setItem('sdo_branches',JSON.stringify(branches)); localStorage.setItem('sdo_users',JSON.stringify(users));
         render();
       }
     });
-  }catch(e){ console.log('Cloud load failed - Login required',e); }
+  }catch(e){ console.log('Cloud load failed',e); }
 }
-setInterval(()=>{ if(useFirebase) autoBackup(); }, 30*60*1000);
+setInterval(()=>{ if(useFirebase && auth.currentUser) autoBackup(); }, 30*60*1000);
 
 function fmt(n){ return '৳ '+Number(n||0).toLocaleString('en-IN'); }
 function exportCSV(){ let rows=[['Type','Date','Name','Category','Amount','Details']]; members.forEach(m=>rows.push(['Member','',m.name,m.center||'', '',m.village+', '+m.post+', '+m.thana+', '+m.district])); loans.forEach(l=>rows.push(['Loan',l.date,l.member,'Loan',l.amt,'Due: '+l.due])); collections.forEach(c=>rows.push(['Collection',c.date,c.member,c.center||'',c.collect,'Due Left: '+c.dueLeft])); savings.forEach(s=>rows.push(['Savings',s.date,s.member,s.type,s.amt,''])); data.forEach(d=>rows.push([d.type,d.date,d.src||'',d.cat,d.amt,d.note||''])); let csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'); let blob=new Blob(['\ufeff'+csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Report-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); alert('Excel File Downloaded!'); }
