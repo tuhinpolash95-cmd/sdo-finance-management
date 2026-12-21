@@ -6,6 +6,7 @@
 <title>SDO | Shailkupa Development Organization</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#eef2f5;display:flex;min-height:100vh}
@@ -36,6 +37,7 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 .badge-active{background:#e8f5e9;color:#0a7a42}.badge-paid{background:#e3f2fd;color:#1565c0}
 .menu-btn{display:none;background:#0a7a42;color:#fff;border:0;padding:8px 12px;border-radius:6px}
 .auto-badge{background:#e8f5e9;color:#0a7a42;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.lock-badge{background:#ffebee;color:#d32f2f;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 @media(max-width:768px){.sidebar{width:230px;transform:translateX(-100%);transition:.3s;z-index:99}.sidebar.open{transform:none}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.menu-btn{display:block}}
 </style>
 </head>
@@ -43,16 +45,16 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 
 <div id="loginBox" style="position:fixed;inset:0;background:#0b3d2e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;">
 <div style="background:#fff;width:100%;max-width:360px;padding:22px;border-radius:12px;text-align:center;">
-<h2>SDO</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Microfinance System - Cloud</p>
-<input id="adminUser" type="text" placeholder="Username">
+<h2>SDO 🔒</h2><p style="color:#555;margin:6px 0 14px;">Shailkupa Development Organization<br>Secure Cloud System</p>
+<input id="adminUser" type="text" placeholder="Username - admin">
 <input id="adminPass" type="password" placeholder="Password">
-<button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:7px;font-weight:bold;cursor:pointer;">Login</button>
+<button onclick="doLogin()" style="width:100%;padding:12px;background:#0a7a42;color:#fff;border:0;border-radius:7px;font-weight:bold;cursor:pointer;">Secure Login</button>
 <p id="loginError" style="color:red;display:none;margin-top:8px;">Wrong Username / Password</p>
-<p id="firebaseStatus" style="font-size:12px;color:#888;margin-top:10px;">Connecting to Cloud...</p>
+<p id="firebaseStatus" style="font-size:12px;color:#888;margin-top:10px;">🔒 Security Lock: ON | Connecting...</p>
 </div></div>
 
 <div class="sidebar" id="sidebar">
-<div class="logo"><h2>SDO</h2><p>Shailkupa Development Organization<br>Microfinance Management</p></div>
+<div class="logo"><h2>SDO 🔒</h2><p>Shailkupa Development Organization<br>Microfinance Management</p></div>
 <div class="menu">
 <a class="active" onclick="showPage('dashboard',this)">📊 Dashboard</a>
 <a onclick="showPage('members',this)">👥 Members</a>
@@ -70,10 +72,10 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div class="main">
-<div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><div><span class="sync" id="syncStatus">● Cloud Connected</span> <button class="logout" onclick="localStorage.removeItem('sdo_logged_in');location.reload();">Logout</button></div></div>
+<div class="topbar"><button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button><h3 id="pageTitle">📊 Dashboard</h3><div><span class="sync" id="syncStatus">● Secure Cloud</span> <button class="logout" onclick="doLogout()">Logout</button></div></div>
 
 <div id="page-dashboard" class="page active">
-<div class="box" style="border-left:4px solid #0a7a42;display:flex;justify-content:space-between;align-items:center;"><div><h3 style="margin:0;">☁️ Auto Backup: <span class="auto-badge">ON</span></h3><p style="font-size:13px;color:#555;margin-top:4px;">Last Auto Backup: <b id="lastAutoBackup">Checking...</b><br><span id="autoBackupMsg" style="color:#0a7a42;">প্রতিবার Save করলেই Cloud এ Auto Backup হচ্ছে।</span></p></div><button class="btn btn-purple" style="width:auto;padding:10px 16px;" onclick="manualBackup()">Backup Now</button></div>
+<div class="box" style="border-left:4px solid #0a7a42;display:flex;justify-content:space-between;align-items:center;"><div><h3 style="margin:0;">☁️ Auto Backup: <span class="auto-badge">ON</span> <span class="lock-badge">🔒 Locked</span></h3><p style="font-size:13px;color:#555;margin-top:4px;">Last Auto Backup: <b id="lastAutoBackup">Checking...</b><br><span style="color:#0a7a42;">শুধু Login করা User ই ডাটা দেখতে পারবে।</span></p></div><button class="btn btn-purple" style="width:auto;padding:10px 16px;" onclick="manualBackup()">Backup Now</button></div>
 <div class="cards">
 <div class="card"><small>Total Members</small><b id="dMembers">0</b></div>
 <div class="card"><small>Total Centers</small><b id="dCenters">0</b></div>
@@ -145,12 +147,12 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div id="page-backup" class="page">
-<div class="box"><h3>💾 Auto Backup - Cloud</h3><p style="font-size:13px;">Status: <b style="color:#0a7a42;">● AUTO BACKUP ON</b><br>Last Auto Backup: <b id="lastAutoBackup2">Checking...</b><br>Total Backup Copies: <b id="backupCount">0</b><br><br>প্রতিবার Save করলেই Firebase এ Auto Backup হয়। ভুল করে কিছু ডিলিট করলেও নিচে Restore থেকে ফিরিয়ে আনতে পারবেন।</p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn btn-purple" onclick="manualBackup()">⬇️ Manual Backup Now</button><button class="btn btn-green" onclick="exportCSV()">📊 Download Excel</button></div><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"><br><button class="btn btn-orange" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup to Cloud</button></div>
+<div class="box"><h3>💾 Auto Backup - Secure Cloud</h3><p style="font-size:13px;">Status: <b style="color:#0a7a42;">● AUTO BACKUP ON + 🔒 LOCKED</b><br>Last Auto Backup: <b id="lastAutoBackup2">Checking...</b><br>Total Backup Copies: <b id="backupCount">0</b></p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn btn-purple" onclick="manualBackup()">⬇️ Manual Backup Now</button><button class="btn btn-green" onclick="exportCSV()">📊 Download Excel</button></div><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"><br><button class="btn btn-orange" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup to Cloud</button></div>
 <div class="box"><h3>🕒 Auto Backup History (Last 10)</h3><div id="autoBackupList"></div></div>
 </div>
 
 <div id="page-branch" class="page"><div class="box"><h3>➕ Add Branch</h3><div class="form-grid"><input type="text" id="bName" placeholder="Branch Name"><input type="text" id="bManager" placeholder="Manager"></div><button class="btn btn-green" onclick="addBranch()">Save Branch</button></div><div class="box"><h3>Branch List</h3><div id="branchList"></div></div></div>
-<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><input type="password" id="oldPass" placeholder="Old Password"><input type="password" id="newAdminPass" placeholder="New Password"><button class="btn btn-orange" onclick="changeAdminPass()">Change Password</button></div></div>
+<div id="page-user" class="page"><div class="box"><h3>➕ Add User</h3><div class="form-grid"><input type="text" id="uName" placeholder="Username"><input type="password" id="uPass" placeholder="Password"><input type="text" id="uRole" placeholder="Role"></div><button class="btn btn-green" onclick="addUser()">Save User</button></div><div class="box"><h3>User List</h3><div id="userList"></div></div><div class="box"><h3>🔒 Change Admin Password</h3><p style="font-size:12px;color:#666;">Admin Password এখন Firebase Authentication এ থাকে। বদলাতে Firebase → Authentication → User → Reset / Delete করে নতুন User বানান।</p></div></div>
 
 </div>
 
@@ -164,23 +166,54 @@ const firebaseConfig = {
   appId: "1:163571102125:web:de3cce850967c44a18b124",
   measurementId: "G-ECJ509PDPL"
 };
-let db=null, useFirebase=false;
+let db=null, auth=null, useFirebase=false;
 try{
   firebase.initializeApp(firebaseConfig);
   db=firebase.firestore();
+  auth=firebase.auth();
   useFirebase=true;
-  document.getElementById('firebaseStatus').innerText='✅ Cloud Connected - Auto Backup ON';
+  document.getElementById('firebaseStatus').innerText='🔒 Security Lock: ON | Cloud Connected';
   document.getElementById('firebaseStatus').style.color='green';
 }catch(e){ document.getElementById('firebaseStatus').innerText='⚠️ Cloud connect failed'; }
 
-function getPass(){ return localStorage.getItem('sdo_admin_pass')||'sdo1234'; }
-function doLogin(){
+async function doLogin(){
   var u=document.getElementById('adminUser').value.trim(), p=document.getElementById('adminPass').value.trim();
-  var us=JSON.parse(localStorage.getItem('sdo_users')||'[]');
-  if((u=='admin'&&p==getPass())||us.some(x=>x.user==u&&x.pass==p)){ localStorage.setItem('sdo_logged_in','yes'); document.getElementById('loginBox').style.display='none'; }
-  else document.getElementById('loginError').style.display='block';
+  document.getElementById('loginError').style.display='none';
+  if(!u||!p){ document.getElementById('loginError').innerText='Enter Username and Password'; document.getElementById('loginError').style.display='block'; return; }
+  // Username -> Email mapping: admin => admin@sdo.com, অন্য User => username@sdo.com
+  let email = u.includes('@') ? u : u.toLowerCase()+'@sdo.com';
+  try{
+    if(useFirebase && auth){
+      await auth.signInWithEmailAndPassword(email, p);
+      localStorage.setItem('sdo_logged_in','yes');
+      localStorage.setItem('sdo_login_user',u);
+      document.getElementById('loginBox').style.display='none';
+      loadFromCloud();
+    } else {
+      // Fallback local login if Firebase not ready
+      if(u=='admin' && p==localStorage.getItem('sdo_admin_pass')||p=='sdo1234'){ localStorage.setItem('sdo_logged_in','yes'); document.getElementById('loginBox').style.display='none'; }
+      else throw new Error('login failed');
+    }
+  }catch(e){
+    console.log('Login failed',e);
+    document.getElementById('loginError').innerText='Wrong Username / Password - Firebase Auth এ User বানানো আছে কিনা দেখেন';
+    document.getElementById('loginError').style.display='block';
+  }
 }
-if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
+async function doLogout(){
+  try{ if(auth) await auth.signOut(); }catch(e){}
+  localStorage.removeItem('sdo_logged_in');
+  location.reload();
+}
+// Auto check login - Firebase Auth থাকলে Login Box লুকাবে
+if(auth){
+  auth.onAuthStateChanged(user=>{
+    if(user){ document.getElementById('loginBox').style.display='none'; loadFromCloud(); }
+    else{ document.getElementById('loginBox').style.display='flex'; }
+  });
+} else {
+  if(localStorage.getItem('sdo_logged_in')!=='yes'){document.getElementById('loginBox').style.display='flex';}else{document.getElementById('loginBox').style.display='none';}
+}
 function showPage(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('active')); if(el)el.classList.add('active'); let t={dashboard:'📊 Dashboard',members:'👥 Members',centers:'🏠 Centers / Groups',loans:'💰 Loans',collection:'🧾 Collection Sheet',savings:'🐖 Savings',income:'⬆️ Income',expense:'⬇️ Expenses',reports:'📑 Reports',backup:'💾 Auto Backup',branch:'🏢 Branches',user:'⚙️ Users'}; document.getElementById('pageTitle').innerText=t[id]||'Dashboard'; document.getElementById('sidebar').classList.remove('open'); }
 
 let members=JSON.parse(localStorage.getItem('sdo_members')||'[]');
@@ -206,9 +239,7 @@ async function autoBackup(){
     try{
       await db.collection('sdo_backups').doc('backup-'+now.toISOString().slice(0,19).replace(/[:T]/g,'-')).set({ ...getAllData(), backupTime: now.toISOString() });
       document.getElementById('syncStatus').innerText='● Auto Backup Done '+now.toLocaleTimeString('en-GB');
-      document.getElementById('lastAutoBackup').innerText=nowStr;
-      document.getElementById('lastAutoBackup2').innerText=nowStr;
-    }catch(e){ console.log('Auto backup failed',e); }
+    }catch(e){ console.log('Auto backup failed - Login required',e); }
   }
   renderBackupList();
 }
@@ -216,18 +247,17 @@ function manualBackup(){
   autoBackup();
   let blob=new Blob([JSON.stringify(getAllData(),null,2)],{type:'application/json'});
   let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SDO-Auto-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
-  alert('Auto Backup Done! File Downloaded + Cloud এ Save হয়েছে।');
+  alert('Secure Backup Done!');
 }
 function renderBackupList(){
   let h='<table><tr><th>Backup Time</th><th>Members</th><th>Loans</th><th>Collections</th><th></th></tr>';
-  autoBackups.forEach((b,i)=>{ h+=`<tr><td>${b.time}</td><td>${b.members}</td><td>${b.loans}</td><td>${b.collections}</td><td><span style="color:#0a7a42;">✅ Saved</span></td></tr>`; });
-  document.getElementById('autoBackupList').innerHTML=autoBackups.length?h+'</table>':'<p style="color:#777;text-align:center;">No auto backup yet - Save something to create backup</p>';
+  autoBackups.forEach((b)=>{ h+=`<tr><td>${b.time}</td><td>${b.members}</td><td>${b.loans}</td><td>${b.collections}</td><td><span style="color:#0a7a42;">✅ Saved</span></td></tr>`; });
+  document.getElementById('autoBackupList').innerHTML=autoBackups.length?h+'</table>':'<p style="color:#777;text-align:center;">No auto backup yet</p>';
   document.getElementById('backupCount').innerText=autoBackups.length;
   let last=localStorage.getItem('sdo_last_auto_backup')||'No backup yet';
   document.getElementById('lastAutoBackup').innerText=last;
   document.getElementById('lastAutoBackup2').innerText=last;
 }
-
 async function saveAll(){
   localStorage.setItem('sdo_members',JSON.stringify(members));
   localStorage.setItem('sdo_centers',JSON.stringify(centers));
@@ -241,10 +271,9 @@ async function saveAll(){
     try{
       await db.collection('sdo_data').doc('main').set({members,centers,loans,collections,savings,data,branches,users,updatedAt:new Date().toISOString()});
       document.getElementById('syncStatus').innerText='● Cloud Saved '+new Date().toLocaleTimeString('en-GB');
-      // Auto Backup - প্রতি Save এর 5 সেকেন্ড পর Auto Backup হবে, যাতে বারবার Backup না হয়
       clearTimeout(window._autoTimer);
       window._autoTimer=setTimeout(()=>{ autoBackup(); }, 5000);
-    }catch(e){ console.log('Cloud save failed',e); }
+    }catch(e){ console.log('Cloud save failed - Login required',e); }
   }
 }
 async function loadFromCloud(){
@@ -255,7 +284,7 @@ async function loadFromCloud(){
       let d=doc.data();
       members=d.members||members; centers=d.centers||centers; loans=d.loans||loans; collections=d.collections||collections; savings=d.savings||savings; data=d.data||data; branches=d.branches||branches; users=d.users||users;
       render();
-      document.getElementById('syncStatus').innerText='● Cloud Synced';
+      document.getElementById('syncStatus').innerText='● Cloud Synced - Locked';
     }
     db.collection('sdo_data').doc('main').onSnapshot(snap=>{
       if(snap.exists){
@@ -265,10 +294,8 @@ async function loadFromCloud(){
         render();
       }
     });
-  }catch(e){ console.log('Cloud load failed',e); }
+  }catch(e){ console.log('Cloud load failed - Login required',e); }
 }
-loadFromCloud();
-// Auto Backup প্রতি 30 মিনিট পর পর নিজে নিজে হবে
 setInterval(()=>{ if(useFirebase) autoBackup(); }, 30*60*1000);
 
 function fmt(n){ return '৳ '+Number(n||0).toLocaleString('en-IN'); }
@@ -286,9 +313,8 @@ function addEntry(type){ let d,c,amt,note,src; if(type=='income'){d=document.get
 function delEntry(i){ if(confirm('Delete?')){ data.splice(i,1); saveAll(); render(); } }
 function addBranch(){ let n=document.getElementById('bName').value.trim(), m=document.getElementById('bManager').value; if(!n){alert('Enter Branch Name');return;} branches.unshift({name:n,manager:m}); saveAll(); alert('Branch Added!'); render(); }
 function delBranch(i){ if(confirm('Delete branch?')){ branches.splice(i,1); saveAll(); render(); } }
-function addUser(){ let u=document.getElementById('uName').value.trim(), p=document.getElementById('uPass').value, r=document.getElementById('uRole').value; if(!u||!p){alert('Enter Username and Password');return;} users.unshift({user:u,pass:p,role:r}); saveAll(); alert('User Added!'); render(); }
-function delUser(i){ if(confirm('Delete user?')){ users.splice(i,1); saveAll(); render(); } }
-function changeAdminPass(){ let o=document.getElementById('oldPass').value, n=document.getElementById('newAdminPass').value; if(o!==getPass()){alert('Old password wrong');return;} if(!n){alert('Enter new password');return;} localStorage.setItem('sdo_admin_pass',n); alert('Password Changed!'); }
+async function addUser(){ let u=document.getElementById('uName').value.trim(), p=document.getElementById('uPass').value, r=document.getElementById('uRole').value; if(!u||!p){alert('Enter Username and Password');return;} try{ let email=u.includes('@')?u:u.toLowerCase()+'@sdo.com'; await auth.createUserWithEmailAndPassword(email,p); alert('User Created in Firebase Auth! Now they can login with Username: '+u); }catch(e){ alert('Firebase Auth Error: '+e.message+'\nFirebase Console → Authentication → Add user থেকে বানান'); } users.unshift({user:u,pass:'***',role:r}); saveAll(); render(); }
+function delUser(i){ if(confirm('Delete user? - Firebase Auth থেকে Delete করতে হবে')){ users.splice(i,1); saveAll(); render(); } }
 function collectLoan(i,amtInputId){ let amt=parseFloat(document.getElementById(amtInputId).value); if(!amt||amt<=0){alert('Enter amount');return;} if(amt>loans[i].due){alert('More than due! Due: '+fmt(loans[i].due));return;} let d=document.getElementById('collDate').value||new Date().toISOString().slice(0,10); loans[i].paid+=amt; loans[i].due-=amt; if(loans[i].due<=0){ loans[i].due=0; loans[i].status='Paid'; } collections.unshift({date:d,member:loans[i].member,center:loans[i].center,loanAmt:loans[i].amt,collect:amt,dueLeft:loans[i].due}); saveAll(); alert('Collected '+fmt(amt)+' from '+loans[i].member); render(); }
 function renderCollection(){ let c=document.getElementById('collCenter').value; let h='<table><tr><th>Member</th><th>Center</th><th>Loan</th><th>Due</th><th>Collect</th><th></th></tr>'; let found=false; loans.forEach((l,i)=>{ if(l.status!=='Active') return; if(c && l.center!==c) return; found=true; h+=`<tr><td>${l.member}<br><small>${l.purpose||''} - ${l.freq} ${fmt(l.per)}</small></td><td>${l.center||''}</td><td>${fmt(l.amt)}</td><td><b style="color:#d32f2f">${fmt(l.due)}</b><br><small>Paid: ${fmt(l.paid)}</small></td><td><input type="number" id="collAmt${i}" value="${l.per}"></td><td><button class="pay" onclick="collectLoan(${i},'collAmt${i}')">Collect</button></td></tr>`; }); if(!found) h+='<tr><td colspan="6" style="text-align:center;color:#777;">No due loans</td></tr>'; document.getElementById('collectionList').innerHTML=h+'</table>'; }
 function render(){
